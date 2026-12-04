@@ -1,6 +1,3 @@
-
-
-  
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -30,43 +27,48 @@ function say(t,cb){
   try{
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(t);
-    u.lang='ar-SA';u.rate=0.9;
-    u.onend=function(){if(cb)cb();};
+    u.lang='ar-SA';
+    u.rate=0.9;
+    u.onend=function(){if(cb){cb();}};
     speechSynthesis.speak(u);
-  }catch(e){if(cb)cb();}
+  }catch(e){if(cb){cb();}}
 }
 function go(page){window.location.href=page;}
 function openLessons(){say('تمام، هنفتح الدروس',function(){go('lesson.html');});}
 function openQuiz(){say('تمام، هنبدأ الاختبار',function(){go('quiz.html');});}
-function openGames(){say('الألعاب قريباً يا صديقي');}
+function openGames(){say('يلا نلعب',function(){go('game.html');});}
 function openHelp(){say('أنا نور. اضغط الزر الأخضر وقل: الدروس، أو الاختبار، أو الألعاب.');}
 document.getElementById('b1').onclick=openLessons;
 document.getElementById('b2').onclick=openGames;
 document.getElementById('b3').onclick=openQuiz;
 document.getElementById('b4').onclick=openHelp;
-
+function has(t,w){return t.indexOf(w)>-1;}
 function handle(t){
-  if(t.indexOf('درس')>-1||t.indexOf('الدروس')>-1){openLessons();}
-  else if(t.indexOf('اختبار')>-1||t.indexOf('امتحان')>-1){openQuiz();}
-  else if(t.indexOf('لعب')>-1){openGames();}
-  else if(t.indexOf('مساعد')>-1){openHelp();}
-  else if(t.indexOf('نور')>-1){say('نعم، أنا موجود يا صديقي. تحب تبدأ بالدروس ولا الاختبار؟');}
+  if(has(t,'درس')){openLessons();}
+  else if(has(t,'اختبار')){openQuiz();}
+  else if(has(t,'امتحان')){openQuiz();}
+  else if(has(t,'لعب')){openGames();}
+  else if(has(t,'مساعد')){openHelp();}
+  else if(has(t,'نور')){say('نعم، أنا موجود يا صديقي. تحب تبدأ بالدروس ولا الاختبار ولا الألعاب؟');}
   else{say('ما سمعتكش كويس، قل يا نور وحاول تاني');}
 }
-
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var SR=window.SpeechRecognition;
+if(!SR){SR=window.webkitSpeechRecognition;}
 document.getElementById('mic').onclick=function(){
   if(!SR){say('المتصفح ده مش بيدعم الصوت. استخدم كروم.');return;}
   speechSynthesis.cancel();
   var r=new SR();
   r.lang='ar-EG';
-  r.interimResults=false;
   msg.textContent='🎤 أنا بسمعك...';
   r.onresult=function(e){handle(e.results[0][0].transcript);};
   r.onerror=function(){say('ما سمعتكش، اضغط الزر وحاول تاني');};
   r.start();
 };
-window.onload=function(){msg.textContent='اضغط الزر الأخضر وقل: يا نور';};
 </script>
 </body>
 </html>
+
+  
+
+
+
