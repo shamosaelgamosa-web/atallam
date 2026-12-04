@@ -18,6 +18,7 @@ h1{font-size:1.8rem;padding:20px 10px 0}
 <body>
 <h1>🔬 علوم - الصف الأول الإعدادي<br>الدرس الأول: الخلية</h1>
 <div id="txt">اضغط ابدأ</div>
+<div id="sum"></div>
 <button class="btn" onclick="start()">▶️ ابدأ</button>
 <button class="btn" onclick="repeat()">🔁 كرر</button>
 <button class="btn" onclick="next()">⏭️ التالي</button>
@@ -29,7 +30,6 @@ h1{font-size:1.8rem;padding:20px 10px 0}
 <a class="btn" href="game.html">🎮 العب</a>
 <a class="btn" href="quiz.html">✅ الاختبار</a>
 <a class="btn" href="index.html">🏠 الرئيسية</a>
-<div id="sum"></div>
 <script>
 var lines=[
 "مرحبا بك في درس العلوم. موضوع اليوم هو الخلية، وحدة بناء الكائنات الحية.",
@@ -74,7 +74,9 @@ function summary(){
   var box=document.getElementById('sum');
   box.innerHTML=sumLines.join('<br>');
   box.style.display='block';
-  document.getElementById('txt').innerText='ملخص الدرس';speechSynthesis.cancel();
+  window.scrollTo(0,0);
+document.getElementById('txt').innerText='ملخص الدرس';
+  speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance('ملخص الدرس. '+sumLines.join(' '));
   u.lang='ar-EG';
   speechSynthesis.speak(u);
@@ -82,4 +84,4 @@ function summary(){
 </script>
 </body>
 </html>
- 
+
