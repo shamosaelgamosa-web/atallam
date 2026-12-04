@@ -24,16 +24,18 @@ h1{font-size:30px}
 <button class="btn home" onclick="location.href='index.html'">🏠 الرئيسية</button>
 <script>
 var Q=[
-{q:'ما هي وحدة بناء الكائن الحي؟',o:['الخلية','العظمة','الورقة'],a:0},
-{q:'أي جزء في الخلية يتحكم في نشاطها؟',o:['النواة','الجدار','الماء'],a:0},
-{q:'أي جزء يحيط بالخلية ويحميها؟',o:['الغشاء الخلوي','النواة','الميتوكوندريا'],a:0},
-{q:'أي جزء في الخلية النباتية يعطيها اللون الأخضر؟',o:['البلاستيدات الخضراء','النواة','الغشاء'],a:0}
+{q:'ما هي وحدة بناء الكائن الحي؟',o:['الخلية','العظمة','الورقة'],a:'الخلية',t:'تعريف الخلية'},
+{q:'أي جزء في الخلية يتحكم في نشاطها؟',o:['النواة','الجدار','الماء'],a:'النواة',t:'النواة'},
+{q:'أي جزء يحيط بالخلية ويحميها؟',o:['الغشاء الخلوي','النواة','الميتوكوندريا'],a:'الغشاء الخلوي',t:'الغشاء الخلوي'},
+{q:'أي جزء في الخلية النباتية يعطيها اللون الأخضر؟',o:['البلاستيدات الخضراء','النواة','الغشاء'],a:'البلاستيدات الخضراء',t:'البلاستيدات الخضراء'}
 ];
 var NUMS=['1','2','3'];
 var WORDS=['الأول','التاني','التالت'];
 var i=0;
 var score=0;
 var done=false;
+var cur=[];
+var wrong=[];
 function say(t,cb){
   document.getElementById('msg').textContent=t;
   try{
@@ -45,12 +47,23 @@ function say(t,cb){
     speechSynthesis.speak(u);
   }catch(e){if(cb){cb();}}
 }
+function shuffle(a){
+  var b=a.slice();
+  for(var j=b.length-1;j>0;j--){
+    var r=Math.floor(Math.random()*(j+1));
+    var tmp=b[j];
+    b[j]=b[r];
+    b[r]=tmp;
+  }
+  return b;
+}
 function show(){
   var x=Q[i];
+  cur=shuffle(x.o);
   document.getElementById('q').textContent='سؤال '+(i+1)+': '+x.q;
   var h='';
-  for(var k=0;k<x.o.length;k++){
-    h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+x.o[k]+'</button>';
+  for(var k=0;k<cur.length;k++){
+    h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+cur[k]+'</button>';
   }
   document.getElementById('opts').innerHTML=h;
   speak();
@@ -58,18 +71,20 @@ function show(){
 function speak(){
   var x=Q[i];
   var t='سؤال '+(i+1)+'. '+x.q+' ';
-  for(var k=0;k<x.o.length;k++){
-    t+='الاختيار '+(k+1)+': '+x.o[k]+'. ';
+  for(var k=0;k<cur.length;k++){
+    t+='الاختيار '+(k+1)+': '+cur[k]+'. ';
   }
   say(t);
 }
 function pick(k){
   if(done){return;}
-  if(k===Q[i].a){
+  var x=Q[i];
+  if(cur[k]===x.a){
     score++;
     say('أحسنت! إجابة صحيحة',next);
   }else{
-    say('محاولة حلوة. الإجابة الصحيحة هي '+Q[i].o[Q[i].a],next);
+    wrong.push(x.t);
+    say('إجابة غير صحيحة. راجع جزء '+x.t+' في الدرس. الإجابة الصحيحة هي '+x.a,next);
   }
 }
 function next(){
@@ -80,15 +95,18 @@ function next(){
     done=true;
     document.getElementById('q').textContent='النتيجة: '+score+' من '+Q.length;
     document.getElementById('opts').innerHTML='';
-    var extra='. حاول تاني وهتبقى أحسن!';
-    if(score>=3){extra='. ممتاز يا بطل!';}
-    say('انتهى الاختبار. جبت '+score+' من '+Q.length+extra);
+    var s='انتهى الاختبار. جبت '+score+' من '+Q.length+'.';
+    if(wrong.length===0){
+      s+=' ممتاز يا بطل، كل إجاباتك صح!';
+    }else{
+      s+=' راجع في الدرس: '+wrong.join('، ')+'.';
+    }
+    say(s);
   }
 }
 function match(t){
-  var x=Q[i];
-  for(var k=0;k<x.o.length;k++){
-    if(t.indexOf(x.o[k])>-1){return k;}
+  for(var k=0;k<cur.length;k++){
+    if(t.indexOf(cur[k])>-1){return k;}
     if(t.indexOf(NUMS[k])>-1){return k;}
     if(t.indexOf(WORDS[k])>-1){return k;}
   }
@@ -118,9 +136,3 @@ window.onload=show;
 </script>
 </body>
 </html>
-
-
-    
-  
-
- 
