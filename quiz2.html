@@ -16,6 +16,7 @@ h1{font-size:30px}
 </head>
 <body>
 <h1>📝 اختبار خلايا جسم الإنسان</h1>
+<div id="icon" style="font-size:44px;font-weight:bold;min-height:56px"></div>
 <div id="q"></div>
 <div id="msg"></div>
 <div id="opts"></div>
@@ -32,6 +33,13 @@ var Q=[
 ];
 var NUMS=['1','2','3'];
 var WORDS=['الأول','التاني','التالت'];
+function flash(ok){
+  var ic=document.getElementById('icon');
+  try{if(navigator.vibrate){if(ok){navigator.vibrate(120);}else{navigator.vibrate([200,100,200]);}}}catch(e){}
+  if(ok){ic.textContent='✅ صح';document.body.style.background='#0a6b2c';}
+  else{ic.textContent='❌ غلط';document.body.style.background='#8b1a1a';}
+  setTimeout(function(){document.body.style.background='#0b1f3a';ic.textContent='';},1500);
+}
 var i=0;
 var score=0;
 var done=false;
@@ -81,10 +89,10 @@ function pick(k){
   if(done){return;}
   var x=Q[i];
   if(cur[k]===x.a){
-    score++;
+    score++;flash(true);
     say('أحسنت! إجابة صحيحة',next);
   }else{
-    wrong.push(x.t);
+    wrong.push(x.t);flash(false);
     say('إجابة غير صحيحة. راجع جزء '+x.t+' في الدرس. الإجابة الصحيحة هي '+x.a,next);
   }
 }
@@ -107,8 +115,7 @@ function next(){
 }
 function match(t){
   for(var k=0;k<cur.length;k++){
-    if(t.indexOf(cur[k])>-1){return k;}
-    if(t.indexOf(NUMS[k])>-1){return k;}
+    if(t.indexOf(cur[k])>-1){return k;}if(t.indexOf(NUMS[k])>-1){return k;}
     if(t.indexOf(WORDS[k])>-1){return k;}
   }
   return -1;
@@ -136,3 +143,8 @@ window.onload=show;
 </script>
 </body>
 </html>
+
+
+
+  
+ 
