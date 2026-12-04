@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>علوم - الخلية</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center}
+h1{font-size:1.8rem;padding:20px 10px 0}
+#txt{font-size:1.5rem;margin:20px;min-height:110px}
+.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:24px 10px;font-size:1.6rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn:hover{background:#fff}
+</style>
+</head>
+<body>
+<h1>🔬 علوم - الصف الأول الإعدادي<br>الدرس الأول: الخلية</h1>
+<div id="txt">اضغط ابدأ</div>
+<button class="btn" onclick="start()">▶️ ابدأ</button>
+<button class="btn" onclick="repeat()">🔁 كرر</button>
+<button class="btn" onclick="next()">⏭️ التالي</button>
+<a class="btn" href="index.html">🏠 الرئيسية</a>
+<script>
+var lines=[
+"مرحبا بك في درس العلوم. موضوع اليوم هو الخلية، وحدة بناء الكائنات الحية.",
+"كل الكائنات الحية، من الإنسان إلى النبات، تتكون من خلايا صغيرة جدا لا ترى بالعين المجردة.",
+"تتكون الخلية من ثلاثة أجزاء رئيسية: غشاء الخلية، والسيتوبلازم، والنواة.",
+"غشاء الخلية يحيط بها ويتحكم فيما يدخل إليها وما يخرج منها.",
+"السيتوبلازم مادة هلامية تحدث فيها معظم التفاعلات الحيوية.",
+"النواة هي مركز التحكم في الخلية، وتحتوي على المادة الوراثية.",
+"الخلية النباتية تتميز عن الحيوانية بوجود جدار خلوي وبلاستيدات خضراء.",
+"سؤال: ما اسم الجزء الذي يتحكم في أنشطة الخلية؟ الإجابة: النواة.",
+"أحسنت. انتهى الدرس الأول."
+];
+var i=0;
+function say(t){
+  speechSynthesis.cancel();
+  document.getElementById('txt').innerText=t;
+  var u=new SpeechSynthesisUtterance(t);
+  u.lang='ar-EG';
+  speechSynthesis.speak(u);
+}
+function start(){i=0;say(lines[0]);}
+function repeat(){say(lines[i]);}
+function next(){if(i<lines.length-1){i++;}say(lines[i]);}
+</script>
+</body>
+</html>
