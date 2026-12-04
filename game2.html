@@ -18,6 +18,7 @@ h1{font-size:30px}
 <body>
 <h1>🧍 مهمة في جسم الإنسان</h1>
 <div id="hearts"></div>
+<div id="icon" style="font-size:44px;font-weight:bold;min-height:56px"></div>
 <div id="q"></div>
 <div id="msg"></div>
 <div id="opts"></div>
@@ -34,6 +35,13 @@ var R=[
 ];
 var NUMS=['1','2','3'];
 var WORDS=['الأول','التاني','التالت'];
+function flash(ok){
+  var ic=document.getElementById('icon');
+  try{if(navigator.vibrate){if(ok){navigator.vibrate(120);}else{navigator.vibrate([200,100,200]);}}}catch(e){}
+  if(ok){ic.textContent='✅ صح';document.body.style.background='#0a6b2c';}
+  else{ic.textContent='❌ غلط';document.body.style.background='#8b1a1a';}
+  setTimeout(function(){document.body.style.background='#0b1f3a';ic.textContent='';},1500);
+}
 var i=0;
 var lives=3;
 var score=0;
@@ -88,8 +96,7 @@ function show(){
   hearts();
   document.getElementById('q').textContent='المهمة '+(i+1)+': '+x.q;
   var h='';
-  for(var k=0;k<cur.length;k++){
-    h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+cur[k]+'</button>';
+  for(var k=0;k<cur.length;k++){h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+cur[k]+'</button>';
   }
   document.getElementById('opts').innerHTML=h;
   speak();
@@ -108,11 +115,11 @@ function pick(k){
   busy=true;
   var x=R[i];
   if(cur[k]===x.a){
-    score++;
+    score++;flash(true);
     beep(880,300);
     say('أحسنت! '+x.ok,next);
   }else{
-    lives--;review.push(x.t);
+    lives--;flash(false);review.push(x.t);
     hearts();
     beep(200,400);
     say(x.no,next);
