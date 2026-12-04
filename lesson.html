@@ -58,6 +58,7 @@ var i=0;
 function say(t){
   speechSynthesis.cancel();
   document.getElementById('txt').innerText=t;
+  window.scrollTo(0,0);
   var u=new SpeechSynthesisUtterance(t);
   u.lang='ar-EG';
   speechSynthesis.speak(u);
@@ -74,8 +75,7 @@ function summary(){
   var box=document.getElementById('sum');
   box.innerHTML=sumLines.join('<br>');
   box.style.display='block';
-  window.scrollTo(0,0);
-document.getElementById('txt').innerText='ملخص الدرس';
+  window.scrollTo(0,0);document.getElementById('txt').innerText='ملخص الدرس';
   speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance('ملخص الدرس. '+sumLines.join(' '));
   u.lang='ar-EG';
@@ -85,3 +85,6 @@ document.getElementById('txt').innerText='ملخص الدرس';
 </body>
 </html>
 
+
+ 
+  
