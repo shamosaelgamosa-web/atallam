@@ -1,93 +1,97 @@
-<!DOCTYPE html>
+
+
+  
+  <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اختبار الخلية</title>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center}
-h1{font-size:1.8rem;padding:20px 10px 0}
-#q{font-size:1.5rem;margin:20px;min-height:90px}
-#msg{font-size:1.2rem;min-height:30px;color:#9fd}
-.btn{display:block;width:88%;max-width:420px;margin:12px auto;padding:20px 10px;font-size:1.4rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer;box-sizing:border-box;text-decoration:none}
-.btn:hover{background:#fff}
+body{margin:0;background:#0b1f3a;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px}
+h1{font-size:30px}
+#q{font-size:26px;margin:20px 0;min-height:80px}
+#msg{font-size:22px;min-height:50px;color:#ffd400}
+.btn{display:block;width:100%;box-sizing:border-box;padding:24px 10px;margin:14px 0;font-size:26px;font-weight:bold;border:4px solid #fff;border-radius:24px;background:#ffd400;color:#000;cursor:pointer}
 .mic{background:#00c853}
+.home{background:#fff}
 </style>
 </head>
 <body>
-<h1>📝 اختبار: الخلية</h1>
-<div id="q">اضغط ابدأ الاختبار</div>
+<h1>📝 اختبار درس الخلية</h1>
+<div id="q"></div>
 <div id="msg"></div>
-<button class="btn" onclick="startQuiz()">▶️ ابدأ الاختبار</button>
 <div id="opts"></div>
-<button class="btn mic" onclick="listen()">🎤 أجب بصوتك</button>
-<button class="btn" onclick="ask()">🔁 كرر السؤال</button>
-<a class="btn" href="index.html">🏠 الرئيسية</a>
+<button class="btn mic" id="mic">🎤 جاوب بصوتك</button>
+<button class="btn" id="again">🔁 كرر السؤال</button>
+<button class="btn home" onclick="location.href='index.html'">🏠 الرئيسية</button>
 <script>
 var Q=[
-{q:"ما اسم الجزء الذي يتحكم في أنشطة الخلية؟",o:["النواة","غشاء الخلية","السيتوبلازم"],a:0},
-{q:"ما الجزء الذي يحيط بالخلية ويتحكم فيما يدخل ويخرج؟",o:["النواة","غشاء الخلية","الجدار الخلوي"],a:1},
-{q:"ما المادة الهلامية التي تحدث فيها التفاعلات الحيوية؟",o:["السيتوبلازم","النواة","البلاستيدات"],a:0},
-{q:"أي خلية تتميز بوجود جدار خلوي وبلاستيدات خضراء؟",o:["الخلية الحيوانية","الخلية النباتية","خلية الدم"],a:1}
+{q:'ما هي وحدة بناء الكائن الحي؟',o:['الخلية','العظمة','الورقة'],a:0},
+{q:'أي جزء في الخلية يتحكم في نشاطها؟',o:['النواة','الجدار','الماء'],a:0},
+{q:'أي جزء يحيط بالخلية ويحميها؟',o:['الغشاء الخلوي','النواة','الميتوكوندريا'],a:0},
+{q:'أي جزء في الخلية النباتية يعطيها اللون الأخضر؟',o:['البلاستيدات الخضراء','النواة','الغشاء'],a:0}
 ];
-var n=0,score=0,on=false;
+var i=0,score=0,done=false;
 function say(t,cb){
-  speechSynthesis.cancel();
-  document.getElementById('msg').innerText=t;
-  var u=new SpeechSynthesisUtterance(t);
-  u.lang='ar-EG';
-  if(cb)u.onend=cb;
-  speechSynthesis.speak(u);
+  document.getElementById('msg').textContent=t;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang='ar-SA';u.rate=0.9;
+    u.onend=function(){if(cb)cb();};
+    speechSynthesis.speak(u);
+  }catch(e){if(cb)cb();}
 }
-function startQuiz(){n=0;score=0;on=true;ask();}
-function ask(){
-  if(!on){say('اضغط ابدأ الاختبار');return;}
-  var c=Q[n];
-  document.getElementById('q').innerText=(n+1)+') '+c.q;
+function show(){
+  var x=Q[i];
+  document.getElementById('q').textContent='سؤال '+(i+1)+': '+x.q;
   var h='';
-  for(var k=0;k<c.o.length;k++){h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+c.o[k]+'</button>';}
+  for(var k=0;k<x.o.length;k++){h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+x.o[k]+'</button>';}
   document.getElementById('opts').innerHTML=h;
-  var s=c.q+' . الاختيار الأول: '+c.o[0]+' . الاختيار الثاني: '+c.o[1]+' . الاختيار الثالث: '+c.o[2];
-  say(s);
+  speak();
+}
+function speak(){
+  var x=Q[i];
+  var t='سؤال '+(i+1)+'. '+x.q+' ';
+  for(var k=0;k<x.o.length;k++){t+='الاختيار '+(k+1)+': '+x.o[k]+'. ';}
+  say(t);
 }
 function pick(k){
-  if(!on)return;
-  var c=Q[n];
-  var ok=(k===c.a);
-  if(ok){score++;}
-  var t=ok?'أحسنت، إجابة صحيحة':'للأسف إجابة خاطئة. الإجابة الصحيحة هي '+c.o[c.a];
-  say(t,function(){
-    n++;
-    if(n<Q.length){ask();}
-    else{
-      on=false;
-      document.getElementById('opts').innerHTML='';
-      document.getElementById('q').innerText='درجتك '+score+' من '+Q.length;
-      say('انتهى الاختبار. درجتك '+score+' من '+Q.length+(score===Q.length?'. ممتاز، أنت رائع':'. حاول مرة أخرى لتتحسن'));
-    }
-  });
+  if(done)return;
+  if(k===Q[i].a){score++;say('أحسنت! إجابة صحيحة',next);}
+  else{say('محاولة حلوة. الإجابة الصحيحة هي '+Q[i].o[Q[i].a],next);}
 }
-function listen(){
-  if(!on){say('اضغط ابدأ الاختبار أولا');return;}
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){say('استخدم متصفح كروم');return;}
-  var r=new SR();
-  r.lang='ar-EG';
+function next(){
+  i++;
+  if(i<Q.length){setTimeout(show,500);}
+  else{
+    done=true;
+    document.getElementById('q').textContent='النتيجة: '+score+' من '+Q.length;
+    document.getElementById('opts').innerHTML='';
+    say('انتهى الاختبار. جبت '+score+' من '+Q.length+(score>=3?'. ممتاز يا بطل!':'. حاول تاني وهتبقى أحسن!'));
+  }
+}
+document.getElementById('again').onclick=function(){if(!done)speak();};
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('mic').onclick=function(){
+  if(!SR||done){return;}
+  speechSynthesis.cancel();
+  var r=new SR();r.lang='ar-EG';
+  document.getElementById('msg').textContent='🎤 أنا بسمعك...';
   r.onresult=function(e){
     var t=e.results[0][0].transcript;
-    var c=Q[n],found=-1;
-    if(t.indexOf('الأول')>-1t.indexOf('الاول')>-1t.indexOf('1')>-1||t.indexOf('واحد')>-1)found=0;
-    else if(t.indexOf('الثاني')>-1t.indexOf('التاني')>-1t.indexOf('2')>-1||t.indexOf('اثنين')>-1)found=1;
-    else if(t.indexOf('الثالث')>-1t.indexOf('التالت')>-1t.indexOf('3')>-1||t.indexOf('ثلاثة')>-1)found=2;
-    else{
-      for(var k=0;k<c.o.length;k++){if(t.indexOf(c.o[k])>-1){found=k;}}
+    var x=Q[i],found=-1;
+    for(var k=0;k<x.o.length;k++){
+      if(t.indexOf(x.o[k])>-1t.indexOf(String(k+1))>-1t.indexOf(['الأول','التاني','التالت'][k])>-1||t.indexOf(['الاول','التاني','التالت'][k])>-1){found=k;break;}
     }
-    if(found<0){say('لم أفهم، قل رقم الاختيار');}
-    else{pick(found);}
+    if(found>-1){pick(found);}else{say('ما فهمتش، قول رقم الاختيار');}
   };
-  r.onerror=function(){say('لم أسمعك، حاول مرة أخرى');};
-  say('أنا أسمعك',function(){r.start();});
-}
+  r.onerror=function(){say('ما سمعتكش، اضغط وحاول تاني');};
+  r.start();
+};
+window.onload=show;
 </script>
 </body>
 </html>
+  
