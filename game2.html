@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مهمة في جسم الإنسان</title>
+<style>
+body{margin:0;background:#0b1f3a;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px}
+h1{font-size:30px}
+#hearts{font-size:34px;margin:6px 0}
+#q{font-size:26px;margin:16px 0;min-height:90px}
+#msg{font-size:22px;min-height:70px;color:#ffd400}
+.btn{display:block;width:100%;box-sizing:border-box;padding:24px 10px;margin:14px 0;font-size:26px;font-weight:bold;border:4px solid #fff;border-radius:24px;background:#ffd400;color:#000;cursor:pointer}
+.mic{background:#00c853}
+.home{background:#fff}
+</style>
+</head>
+<body>
+<h1>🧍 مهمة في جسم الإنسان</h1>
+<div id="hearts"></div>
+<div id="q"></div>
+<div id="msg"></div>
+<div id="opts"></div>
+<button class="btn mic" id="mic">🎤 جاوب بصوتك</button>
+<button class="btn" id="again">🔁 كرر</button>
+<button class="btn home" onclick="location.href='lesson2.html'">🔙 الدرس</button>
+<script>
+var R=[
+{q:'دخلت ميكروبات من جرح في إصبعك! مين الجنود اللي هتدافع عن الجسم؟',o:['خلايا الدم البيضاء','خلايا الجلد','الخلايا العضلية'],a:'خلايا الدم البيضاء',t:'خلايا الدم البيضاء',ok:'خلايا الدم البيضاء هاجمت الميكروبات وحمت جسمك!',no:'مش هي. اللي بتدافع عن الجسم هي خلايا الدم البيضاء.'},
+{q:'عاوز تجري بسرعة! أي خلايا بتتحرك وتساعدك؟',o:['الخلايا العضلية','خلايا الدم البيضاء','خلايا الجلد'],a:'الخلايا العضلية',t:'الخلايا العضلية',ok:'الخلايا العضلية انقبضت وانبسطت وخلتك تجري!',no:'مش هي. اللي بتساعد على الحركة هي الخلايا العضلية.'},
+{q:'الجسم كله محتاج أكسجين من الرئتين! مين يوصله؟',o:['خلايا الدم الحمراء','الخلايا العصبية','خلايا الجلد'],a:'خلايا الدم الحمراء',t:'خلايا الدم الحمراء',ok:'خلايا الدم الحمراء شالت الأكسجين ووصلته لكل مكان!',no:'مش هي. اللي بتحمل الأكسجين هي خلايا الدم الحمراء.'},
+{q:'لمست حاجة سخنة! مين ينقل الرسالة للمخ بسرعة؟',o:['الخلايا العصبية','خلايا الدم الحمراء','الخلايا العضلية'],a:'الخلايا العصبية',t:'الخلايا العصبية',ok:'الخلايا العصبية بعتت الرسالة للمخ في لحظة، وسحبت إيدك بسرعة!',no:'مش هي. اللي بتنقل الرسائل للمخ هي الخلايا العصبية.'},
+{q:'جسمك محتاج حماية من الخارج ومن الجفاف! مين يغطيه؟',o:['خلايا الجلد','الخلايا العصبية','خلايا الدم البيضاء'],a:'خلايا الجلد',t:'خلايا الجلد',ok:'خلايا الجلد غطّت جسمك وحمته!',no:'مش هي. اللي بتغطي الجسم وتحميه هي خلايا الجلد.'}
+];
+var NUMS=['1','2','3'];
+var WORDS=['الأول','التاني','التالت'];
+var i=0;
+var lives=3;
+var score=0;
+var done=false;
+var busy=false;
+var cur=[];
+var review=[];
+function hearts(){
+  var h='';
+  for(var k=0;k<3;k++){
+    if(k<lives){h+='❤️';}else{h+='🖤';}
+  }
+  document.getElementById('hearts').textContent=h;
+}
+function beep(f,d){
+  try{
+    var C=window.AudioContext;
+    if(!C){C=window.webkitAudioContext;}
+    var c=new C();
+    var o=c.createOscillator();
+    o.frequency.value=f;
+    o.connect(c.destination);
+    o.start();
+    setTimeout(function(){o.stop();},d);
+  }catch(e){}
+}
+function say(t,cb){
+  document.getElementById('msg').textContent=t;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang='ar-EG';
+    u.rate=0.95;
+    u.onend=function(){if(cb){cb();}};
+    speechSynthesis.speak(u);
+  }catch(e){if(cb){cb();}}
+}
+function shuffle(a){
+  var b=a.slice();
+  for(var j=b.length-1;j>0;j--){
+    var r=Math.floor(Math.random()*(j+1));
+    var tmp=b[j];
+    b[j]=b[r];
+    b[r]=tmp;
+  }
+  return b;
+}
+function show(){
+  busy=false;
+  var x=R[i];
+  cur=shuffle(x.o);
+  hearts();
+  document.getElementById('q').textContent='المهمة '+(i+1)+': '+x.q;
+  var h='';
+  for(var k=0;k<cur.length;k++){
+    h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+cur[k]+'</button>';
+  }
+  document.getElementById('opts').innerHTML=h;
+  speak();
+}
+function speak(){
+  var x=R[i];
+  var t='المهمة '+(i+1)+'. '+x.q+' ';
+  for(var k=0;k<cur.length;k++){
+    t+='الاختيار '+(k+1)+': '+cur[k]+'. ';
+  }
+  say(t);
+}
+function pick(k){
+  if(done){return;}
+  if(busy){return;}
+  busy=true;
+  var x=R[i];
+  if(cur[k]===x.a){
+    score++;
+    beep(880,300);
+    say('أحسنت! '+x.ok,next);
+  }else{
+    lives--;review.push(x.t);
+    hearts();
+    beep(200,400);
+    say(x.no,next);
+  }
+}
+function next(){
+  i++;
+  if(lives<=0){finish(false);return;}
+  if(i<R.length){
+    setTimeout(show,500);
+  }else{
+    finish(true);
+  }
+}
+function finish(win){
+  done=true;
+  hearts();
+  document.getElementById('opts').innerHTML='';
+  var s='';
+  if(win){
+    s='مبروك! أنقذت الجسم وجبت '+score+' من '+R.length+'.';
+    document.getElementById('q').textContent='🏆 فزت! النتيجة '+score+' من '+R.length;
+  }else{
+    s='الجسم تعب المرة دي. جبت '+score+' من '+R.length+'.';
+    document.getElementById('q').textContent='حاول تاني! النتيجة '+score+' من '+R.length;
+  }
+  if(review.length>0){
+    s+=' راجع في الدرس: '+review.join('، ')+'.';
+  }
+  say(s);
+}
+function match(t){
+  for(var k=0;k<cur.length;k++){
+    if(t.indexOf(cur[k])>-1){return k;}
+    if(t.indexOf(NUMS[k])>-1){return k;}
+    if(t.indexOf(WORDS[k])>-1){return k;}
+  }
+  return -1;
+}
+document.getElementById('again').onclick=function(){
+  if(!done){speak();}
+};
+var SR=window.SpeechRecognition;
+if(!SR){SR=window.webkitSpeechRecognition;}
+document.getElementById('mic').onclick=function(){
+  if(!SR){say('المتصفح ده مش بيدعم الصوت. استخدم كروم.');return;}
+  if(done){return;}
+  speechSynthesis.cancel();
+  var r=new SR();
+  r.lang='ar-EG';
+  document.getElementById('msg').textContent='🎤 أنا بسمعك...';
+  r.onresult=function(e){
+    var found=match(e.results[0][0].transcript);
+    if(found>-1){pick(found);}
+    else{say('ما فهمتش، قول رقم الاختيار');}
+  };
+  r.onerror=function(){say('ما سمعتكش، اضغط وحاول تاني');};
+  r.start();
+};
+window.onload=show;
+</script>
+</body>
+</html>
