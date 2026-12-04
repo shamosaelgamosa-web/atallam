@@ -16,6 +16,7 @@ h1{font-size:30px}
 </head>
 <body>
 <h1>📝 اختبار درس الخلية</h1>
+<div id="icon" style="font-size:44px;font-weight:bold;min-height:56px"></div>
 <div id="q"></div>
 <div id="msg"></div>
 <div id="opts"></div>
@@ -31,6 +32,13 @@ var Q=[
 ];
 var NUMS=['1','2','3'];
 var WORDS=['الأول','التاني','التالت'];
+function flash(ok){
+  var ic=document.getElementById('icon');
+  try{if(navigator.vibrate){if(ok){navigator.vibrate(120);}else{navigator.vibrate([200,100,200]);}}}catch(e){}
+  if(ok){ic.textContent='✅ صح';document.body.style.background='#0a6b2c';}
+  else{ic.textContent='❌ غلط';document.body.style.background='#8b1a1a';}
+  setTimeout(function(){document.body.style.background='#0b1f3a';ic.textContent='';},1500);
+}
 var i=0;
 var score=0;
 var done=false;
@@ -80,10 +88,10 @@ function pick(k){
   if(done){return;}
   var x=Q[i];
   if(cur[k]===x.a){
-    score++;
+    score++;flash(true);
     say('أحسنت! إجابة صحيحة',next);
   }else{
-    wrong.push(x.t);
+    wrong.push(x.t);flash(false);
     say('إجابة غير صحيحة. راجع جزء '+x.t+' في الدرس. الإجابة الصحيحة هي '+x.a,next);
   }
 }
@@ -117,8 +125,7 @@ document.getElementById('again').onclick=function(){
 };
 var SR=window.SpeechRecognition;
 if(!SR){SR=window.webkitSpeechRecognition;}
-document.getElementById('mic').onclick=function(){
-  if(!SR){say('المتصفح ده مش بيدعم الصوت. استخدم كروم.');return;}
+document.getElementById('mic').onclick=function(){if(!SR){say('المتصفح ده مش بيدعم الصوت. استخدم كروم.');return;}
   if(done){return;}
   speechSynthesis.cancel();
   var r=new SR();
