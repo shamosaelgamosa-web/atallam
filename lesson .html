@@ -8,8 +8,9 @@
 body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center}
 h1{font-size:1.8rem;padding:20px 10px 0}
 #txt{font-size:1.5rem;margin:20px;min-height:110px}
-.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:24px 10px;font-size:1.6rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:22px 10px;font-size:1.5rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer;box-sizing:border-box;text-decoration:none}
 .btn:hover{background:#fff}
+.act{background:#00c853}
 </style>
 </head>
 <body>
@@ -18,6 +19,9 @@ h1{font-size:1.8rem;padding:20px 10px 0}
 <button class="btn" onclick="start()">▶️ ابدأ</button>
 <button class="btn" onclick="repeat()">🔁 كرر</button>
 <button class="btn" onclick="next()">⏭️ التالي</button>
+<button class="btn act" onclick="activity()">🧪 النشاط</button>
+<button class="btn act" onclick="howto()">🛠️ طريقة العمل</button>
+<button class="btn act" onclick="homework()">📝 التكليف</button>
 <a class="btn" href="index.html">🏠 الرئيسية</a>
 <script>
 var lines=[
@@ -42,6 +46,9 @@ function say(t){
 function start(){i=0;say(lines[0]);}
 function repeat(){say(lines[i]);}
 function next(){if(i<lines.length-1){i++;}say(lines[i]);}
+function activity(){say("النشاط: نموذج الخلية بالملمس. الهدف أن تتعرف على أجزاء الخلية باللمس.");}
+function howto(){say("طريقة العمل. أولا: خذ كيسا بلاستيكيا مغلقا وهو غشاء الخلية. ثانيا: املأه بالجيلي وهو السيتوبلازم. ثالثا: ضع داخله كرة صغيرة وهي النواة. رابعا: المس كل جزء وسمّه بصوت عال.");}
+function homework(){say("التكليف: اصنع نموذج الخلية في البيت، وصف لوالديك كل جزء بصوتك.");}
 </script>
 </body>
 </html>
