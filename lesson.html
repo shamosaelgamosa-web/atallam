@@ -13,10 +13,18 @@ h1{font-size:1.8rem;padding:20px 10px 0}
 .btn:hover{background:#fff}
 .act{background:#00c853}
 .pur{background:#b388ff}
+#pic{font-size:90px;margin-top:10px}
+.bar{display:flex;gap:10px;justify-content:center;padding:10px}
+.sm{width:auto;margin:0;padding:10px 18px;font-size:1.2rem;border-radius:14px}
+body.hc{background:#000}
+body.hc #txt,body.hc h1{color:#ffff00}
+body.hc #sum{background:#000;border:3px solid #ffff00;color:#ffff00}
 </style>
 </head>
 <body>
+<div class="bar"><button class="btn sm" onclick="big(1)">أ+</button><button class="btn sm" onclick="big(-1)">أ-</button><button class="btn sm" onclick="hc()">🌓 تباين</button></div>
 <h1>🔬 علوم - الصف الأول الإعدادي<br>الدرس الأول: الخلية</h1>
+<div id="pic">📖</div>
 <div id="txt">اضغط ابدأ</div>
 <div id="sum"></div>
 <button class="btn" onclick="start()">▶️ ابدأ</button>
@@ -27,6 +35,7 @@ h1{font-size:1.8rem;padding:20px 10px 0}
 <button class="btn pur" onclick="summary()">📋 التلخيص</button>
 <button class="btn pur" onclick="didyou()">💡 هل تعلم؟</button>
 <button class="btn act" onclick="homework()">📝 التكليف</button>
+<a class="btn pur" target="_blank" href="https://www.youtube.com/results?search_query=%D9%84%D8%BA%D8%A9+%D8%A7%D9%84%D8%A5%D8%B4%D8%A7%D8%B1%D8%A9+%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9+%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%A9">🤟 لغة الإشارة</a>
 <a class="btn" href="game.html">🎮 العب</a>
 <a class="btn" href="quiz.html">✅ الاختبار</a>
 <a class="btn" href="index.html">🏠 الرئيسية</a>
@@ -54,28 +63,46 @@ var sumLines=[
 "9. الخلية النباتية لها جدار خلوي وبلاستيدات خضراء.",
 "10. البلاستيدات الخضراء تصنع الغذاء من ضوء الشمس."
 ];
+var icons=[
+"👋",
+"🔬",
+"🧫",
+"🛡️",
+"💧",
+"🧠",
+"🌿",
+"❓",
+"🏆"
+];
+var fs=1.5;
 var i=0;
-function say(t){
+function big(d){fs=fs+d*0.25;if(fs<1.2){fs=1.2;}if(fs>2.6){fs=2.6;}document.getElementById('txt').style.fontSize=fs+'rem';}
+function hc(){document.body.classList.toggle('hc');}
+function pic(e){document.getElementById('pic').innerText=e;}
+function buzz(){try{if(navigator.vibrate){navigator.vibrate(60);}}catch(e){}}
+function say(t){buzz();
   speechSynthesis.cancel();
   document.getElementById('txt').innerText=t;
-  window.scrollTo(0,0);
-  var u=new SpeechSynthesisUtterance(t);
+  window.scrollTo(0,0);var u=new SpeechSynthesisUtterance(t);
   u.lang='ar-EG';
   speechSynthesis.speak(u);
 }
 function hideSum(){document.getElementById('sum').style.display='none';}
-function start(){hideSum();i=0;say(lines[0]);}
-function repeat(){hideSum();say(lines[i]);}
-function next(){hideSum();if(i<lines.length-1){i++;}say(lines[i]);}
-function activity(){hideSum();say("النشاط: نموذج الخلية بالملمس. الهدف أن تتعرف على أجزاء الخلية باللمس.");}
-function howto(){hideSum();say("طريقة العمل. أولا: خذ كيسا بلاستيكيا مغلقا وهو غشاء الخلية. ثانيا: املأه بالجيلي وهو السيتوبلازم. ثالثا: ضع داخله كرة صغيرة وهي النواة. رابعا: المس كل جزء وسمّه بصوت عال.");}
-function homework(){hideSum();say("التكليف: اصنع نموذج الخلية في البيت، وصف لوالديك كل جزء بصوتك.");}
-function didyou(){hideSum();say("هل تعلم؟ جسمك فيه حوالي سبعة وثلاثين تريليون خلية! وكل خلية تعمل مثل فريق صغير، النواة تدير، والميتوكوندريا تصنع الطاقة، والغشاء يحرس الباب. تخيل لو توقفت خلية واحدة عن عملها، ماذا سيحدث؟ فكر في الإجابة وقلها بصوت عال.");}
+function start(){hideSum();i=0;pic(icons[0]);say(lines[0]);}
+function repeat(){hideSum();pic(icons[i]);say(lines[i]);}
+function next(){hideSum();if(i<lines.length-1){i++;}pic(icons[i]);say(lines[i]);}
+function activity(){hideSum();pic('🧪');say("النشاط: نموذج الخلية بالملمس. الهدف أن تتعرف على أجزاء الخلية باللمس.");}
+function howto(){hideSum();pic('🛠️');say("طريقة العمل. أولا: خذ كيسا بلاستيكيا مغلقا وهو غشاء الخلية. ثانيا: املأه بالجيلي وهو السيتوبلازم. ثالثا: ضع داخله كرة صغيرة وهي النواة. رابعا: المس كل جزء وسمّه بصوت عال.");}
+function homework(){hideSum();pic('📝');say("التكليف: اصنع نموذج الخلية في البيت، وصف لوالديك كل جزء بصوتك.");}
+function didyou(){hideSum();pic('💡');say("هل تعلم؟ جسمك فيه حوالي سبعة وثلاثين تريليون خلية! وكل خلية تعمل مثل فريق صغير، النواة تدير، والميتوكوندريا تصنع الطاقة، والغشاء يحرس الباب. تخيل لو توقفت خلية واحدة عن عملها، ماذا سيحدث؟ فكر في الإجابة وقلها بصوت عال.");}
 function summary(){
   var box=document.getElementById('sum');
   box.innerHTML=sumLines.join('<br>');
   box.style.display='block';
-  window.scrollTo(0,0);document.getElementById('txt').innerText='ملخص الدرس';
+  pic('📋');
+  buzz();
+  window.scrollTo(0,0);
+  document.getElementById('txt').innerText='ملخص الدرس';
   speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance('ملخص الدرس. '+sumLines.join(' '));
   u.lang='ar-EG';
@@ -84,7 +111,3 @@ function summary(){
 </script>
 </body>
 </html>
-
-
- 
-  
