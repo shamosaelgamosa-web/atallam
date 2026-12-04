@@ -7,26 +7,57 @@
 <style>
 body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center}
 h1{font-size:2.2rem;padding:24px 10px 4px}
-p{font-size:1.2rem;margin:0 0 20px}
-.btn{display:block;width:88%;max-width:420px;margin:16px auto;padding:28px 10px;font-size:1.7rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer}
-.btn:focus,.btn:hover{background:#fff}
+p{font-size:1.2rem;margin:0 0 16px}
+.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:24px 10px;font-size:1.6rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.btn:hover{background:#fff}
+#mic{background:#00c853;font-size:1.8rem}
+#heard{font-size:1.2rem;min-height:30px;color:#9fd}
 </style>
 </head>
 <body>
 <h1>🎧 أتعلم وأسمع</h1>
-<p>اضغط على أي زر وهتسمع اسمه</p>
-<button class="btn" onclick="say('الدروس الصوتية')">📚 الدروس</button>
-<button class="btn" onclick="say('ألعاب الأصوات')">🎮 الألعاب</button>
-<button class="btn" onclick="say('الاختبار')">📝 الاختبار</button>
-<button class="btn" onclick="say('مساعدة')">🆘 مساعدة</button>
+<p>اضغط الزر الأخضر وقل: يا نور</p>
+<button id="mic" class="btn" onclick="listen()">🎤 كلّم نور</button>
+<div id="heard"></div>
+<a class="btn" href="lesson.html" onclick="say('الدروس الصوتية')">📚 الدروس</a>
+<button class="btn" onclick="say('ألعاب الأصوات قريبا')">🎮 الألعاب</button>
+<button class="btn" onclick="say('الاختبار قريبا')">📝 الاختبار</button>
+<button class="btn" onclick="help()">🆘 مساعدة</button>
 <script>
-function say(t){
+function say(t,cb){
   speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance(t);
   u.lang='ar-EG';
+  if(cb)u.onend=cb;
   speechSynthesis.speak(u);
 }
-window.onload=function(){setTimeout(function(){say('أهلا بك في أتعلم وأسمع')},500)};
+function help(){
+  say('أنا نور. اضغط الزر الأخضر وقل: افتح الدروس، أو: مساعدة، أو: من أنت.');
+}
+function listen(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){say('المتصفح لا يدعم التحكم بالصوت. استخدم كروم');return;}
+  var r=new SR();
+  r.lang='ar-EG';
+  r.onresult=function(e){
+    var t=e.results[0][0].transcript;
+    document.getElementById('heard').innerText='سمعت: '+t;
+    handle(t);
+  };
+  r.onerror=function(){say('لم أسمعك، حاول مرة أخرى');};
+  say('أنا أسمعك',function(){r.start();});
+}
+function handle(t){
+  if(t.indexOf('درس')>-1||t.indexOf('دروس')>-1){
+    say('حسنا، سأفتح الدروس',function(){location.href='lesson.html';});
+  }else if(t.indexOf('مساعد')>-1){
+    help();
+  }else if(t.indexOf('من أنت')>-1t.indexOf('انت مين')>-1t.indexOf('اسمك')>-1){
+    say('أنا نور، مساعدك الصوتي في منصة أتعلم وأسمع.');
+  }else{
+    say('لم أفهم. قل: افتح الدروس، أو مساعدة');
+  }
+}
 </script>
 </body>
 </html>
