@@ -58,6 +58,7 @@ var i=0;
 function say(t){
   speechSynthesis.cancel();
   document.getElementById('txt').innerText=t;
+  window.scrollTo(0,0);
   var u=new SpeechSynthesisUtterance(t);
   u.lang='ar-EG';
   speechSynthesis.speak(u);
@@ -83,3 +84,4 @@ function summary(){
 </script>
 </body>
 </html>
+
