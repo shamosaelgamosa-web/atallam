@@ -91,4 +91,152 @@ function beep(f,d){
     o.connect(g);g.connect(ac.destination);
     o.start();o.stop(ac.currentTime+d);
   }catch(e){}
+}function today(){return new Date().toISOString().slice(0,10);}
+function clickByWord(w){
+  var els=document.querySelectorAll('button,a');
+  var i;
+  for(i=0;i<els.length;i++){
+    if(els[i].className.indexOf('sh_fab')>-1){continue;}
+    if(els[i].textContent.indexOf(w)>-1){els[i].click();return true;}
+  }
+  return false;
 }
+function listen(){
+  var SR=(window.SpeechRecognition?window.SpeechRecognition:window.webkitSpeechRecognition);
+  if(!SR){alert('المتصفح لا يدعم التحكم بالصوت');return;}
+  var r=new SR();
+  r.lang='ar-EG';
+  r.onresult=function(e){
+    var s=e.results[0][0].transcript;
+    var words=['التالي','كرر','ابدأ','النشاط','طريقة','التلخيص','هل تعلم','التكليف','اللعبة','الاختبار','رجوع'];
+    var i,done=false;
+    for(i=0;i<words.length;i++){
+      if(s.indexOf(words[i])>-1){done=clickByWord(words[i]);break;}
+    }
+    if(!done){clickByWord(s.trim());}
+  };
+  r.start();
+}
+function readAll(){
+  var t=document.body.innerText;
+  t=t.replace(/🎤|🐢|🐇|🔇|🔊|🌙|📢/g,'');
+  say(t.slice(0,1500));
+}
+function fab(txt,fn,pos){
+  var b=document.createElement('button');
+  b.className='sh_fab';b.textContent=txt;b.style.left=pos+'px';b.onclick=fn;
+  document.body.appendChild(b);
+  return b;
+}
+function init(){
+  mascot=document.createElement('div');mascot.id='sh_mascot';
+  mascot.innerHTML='<div id="sh_face">🌟</div><div id="sh_bub"></div>';
+  document.body.appendChild(mascot);
+  bub=document.getElementById('sh_bub');
+  mascot.onclick=function(){speakBubble('أنا نور! أنا معك، يلا نتعلم',true);};
+  var bar=document.createElement('div');bar.id='sh_bar';document.body.appendChild(bar);
+  fab('🎤',listen,10);
+  fab('🐢',function(){var r=rate()-0.1;if(r<0.5){r=0.5;}localStorage.setItem('voice_rate',String(r));speakBubble('سرعة الصوت '+r.toFixed(1),false);},62);
+  fab('🐇',function(){var r=rate()+0.1;if(r>1.5){r=1.5;}localStorage.setItem('voice_rate',String(r));speakBubble('سرعة الصوت '+r.toFixed(1),false);},114);
+  fab('📢',readAll,166);
+  var mb=fab(muted?'🔇':'🔊',function(){muted=!muted;localStorage.setItem('sh_mute',muted?'1':'0');mb.textContent=muted?'🔇':'🔊';},218);
+  fab('🌙',function(){document.documentElement.classList.toggle('sh_night');},270);
+  applyBg();
+  new MutationObserver(applyBg).observe(document.body,{attributes:true,attributeFilter:['style']});
+  /* feedback sounds and quiz end */
+  var ic=document.getElementById('icon');
+  if(ic){
+    new MutationObserver(function(){
+      var t=ic.textContent;
+      if(t.indexOf('✅')>-1){beep(880,0.15);}
+      if(t.indexOf('❌')>-1){beep(200,0.3);}
+    }).observe(ic,{childList:true,characterData:true,subtree:true});
+  }
+  var q=document.getElementById('q');
+  if(q){
+    new MutationObserver(function(){
+      if(q.textContent.indexOf('النتيجة')>-1){
+        localStorage.setItem('last_study',today());
+        if(q.textContent.indexOf('أحسنت')>-1){confetti();beep(1000,0.4);}
+      }
+    }).observe(q,{childList:true,characterData:true,subtree:true});
+  }
+  /* lesson progress bar */
+  setInterval(function(){
+    try{
+      if(typeof lines!=='undefined'){
+        if(typeof i!=='undefined'){
+          document.getElementById('sh_bar').style.width=(((i+1)*100)/lines.length)+'%';
+        }
+      }
+    }catch(e){}
+  },500);
+  /* welcome, once per session per page type */
+  if(!sessionStorage.getItem('sh_hi')){
+    sessionStorage.setItem('sh_hi','1');
+    speakBubble('أهلا بك! أنا نور، يلا نتعلم',false);
+  }
+  reminder();
+  if(page==='subjects.html'){dailyQuestion();}
+}
+/* daily reminder */
+function reminder(){
+  var t=localStorage.getItem('remind_time');
+  if(!t){return;}
+  if(localStorage.getItem('last_study')===today()){return;}
+  var d=new Date();
+  var parts=t.split(':');
+  var mins=parseInt(parts[0],10)*60+parseInt(parts[1],10);
+  if(d.getHours()*60+d.getMinutes()>=mins){
+    speakBubble('حان وقت التعلم اليوم، يلا نبدأ درسا',false);
+    try{if(window.Notification){if(Notification.permission==='granted'){new Notification('أتعلم وأسمع','حان وقت التعلم اليوم');}}}catch(e){}
+  }
+}
+/* daily question */
+var DQ=[
+['ما عاصمة مصر؟',['القاهرة','الإسكندرية','أسوان'],0],['كم عدد الاتجاهات الأصلية؟',['4','2','6'],0],
+['الصفر أكبر من أي عدد:',['سالب','موجب','كبير'],0],
+['ماذا تعني Hello؟',['مرحبا','شكرا','وداعا'],0],
+['الاسم يدل على:',['إنسان أو مكان','عمل','حرف'],0],
+['أين تشرق الشمس؟',['الشرق','الغرب','الجنوب'],0],
+['الخلية هي وحدة بناء:',['الكائن الحي','الحجر','الماء'],0],
+['2 زائد 3 يساوي:',['5','4','6'],0],
+['ما لون السماء بالإنجليزية؟',['Blue','Red','Green'],0],
+['النيل يصب في:',['البحر المتوسط','البحر الأحمر','الصحراء'],0]];
+function dailyQuestion(){
+  if(localStorage.getItem('dq_done')===today()){return;}
+  var d=new Date();
+  var k=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%DQ.length;
+  var q=DQ[k];
+  var box=document.createElement('div');
+  box.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:200;color:#fff;text-align:center;padding-top:60px;font-size:1.5rem';
+  var h='<div>⭐ سؤال اليوم</div><div style="margin:20px">'+q[0]+'</div>';
+  var i;
+  for(i=0;i<3;i++){h+='<button class="btn" data-i="'+i+'" style="font-size:1.4rem">'+q[1][i]+'</button>';}
+  h+='<button class="btn" id="dq_skip" style="background:#888;color:#fff;font-size:1.1rem">لاحقا</button>';
+  box.innerHTML=h;
+  document.body.appendChild(box);
+  say('سؤال اليوم. '+q[0]+'. '+q[1][0]+'. '+q[1][1]+'. '+q[1][2]);
+  box.onclick=function(e){
+    var t=e.target;
+    if(t.id==='dq_skip'){box.remove();return;}
+    var idx=t.getAttribute('data-i');
+    if(idx===null){return;}
+    if(parseInt(idx,10)===q[2]){
+      localStorage.setItem('dq_done',today());
+      localStorage.setItem('last_study',today());
+      var st=parseInt(localStorage.getItem('bonus_stars')?localStorage.getItem('bonus_stars'):'0',10)+1;
+      localStorage.setItem('bonus_stars',String(st));
+      confetti();beep(1000,0.4);say('أحسنت! ربحت نجمة');
+      setTimeout(function(){box.remove();},1500);
+    }else{
+      beep(200,0.3);say('حاول مرة أخرى');
+      if(navigator.vibrate){navigator.vibrate([200,100,200]);}
+    }
+  };
+}
+if(document.body){init();}else{document.addEventListener('DOMContentLoaded',init);}
+try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}}catch(e){}
+})();
+
+  
