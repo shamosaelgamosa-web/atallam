@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ولي الأمر والمعلم</title>
+<script src="core.js"></script>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#1b2a41;color:#fff;text-align:center;padding-bottom:90px}
+h1{font-size:1.7rem;padding:20px 10px 0}
+.row{background:#2a3d5c;border-radius:20px;margin:10px auto;padding:12px;width:88%;max-width:420px;box-sizing:border-box;font-size:1.2rem;text-align:right}
+input{font-size:1.4rem;padding:12px;border-radius:12px;border:3px solid #fff;width:70%;text-align:center}
+.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:18px 10px;font-size:1.3rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#f4e1a1;color:#000;cursor:pointer;box-sizing:border-box;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>👨‍👩‍👧 ولي الأمر والمعلم</h1>
+<div id="box"></div>
+<a class="btn" href="index.html">🏠 رجوع</a>
+<script>
+var L=[['العلوم - الخلية','quiz.html'],['العلوم - خلايا الإنسان','quiz2.html'],['الرياضيات - الكسور','m1quiz.html'],['الرياضيات - الأعداد الصحيحة','m2quiz.html'],['العربية - أقسام الكلام','a1quiz.html'],['العربية - الجملة','a2quiz.html'],['الإنجليزية - التحية','e1quiz.html'],['الإنجليزية - الألوان والأرقام','e2quiz.html'],['الدراسات - الاتجاهات','s1quiz.html'],['الدراسات - نهر النيل','s2quiz.html']];
+var box=document.getElementById('box');
+function ask(){
+  var pin=localStorage.getItem('parent_pin');
+  if(!pin){
+    box.innerHTML='<div class="row">اختر رقما سريا من 4 أرقام لوضع ولي الأمر</div><input id="p" type="password" maxlength="4"><button class="btn" onclick="setPin()">حفظ</button>';
+  }else{
+    box.innerHTML='<div class="row">اكتب الرقم السري</div><input id="p" type="password" maxlength="4"><button class="btn" onclick="check()">دخول</button>';
+  }
+}
+function setPin(){var p=document.getElementById('p').value;if(p.length===4){localStorage.setItem('parent_pin',p);show();}}
+function check(){var p=document.getElementById('p').value;if(p===localStorage.getItem('parent_pin')){show();}else{alert('الرقم غير صحيح');}}
+function show(){
+  var h='';var i;var done=0;
+  for(i=0;i<L.length;i++){
+    var v=null;
+    try{v=JSON.parse(localStorage.getItem('prog_'+L[i][1]));}catch(e){}
+    var txt='لم يبدأ';
+    if(v){txt=v.s+' من '+v.n+' ('+v.d+')';done++;if(v.w){if(v.w.length){txt+='<br>يحتاج مراجعة: '+v.w.join('، ');}}}
+    h+='<div class="row">'+L[i][0]+'<br>'+txt+'</div>';
+  }
+  var rt=localStorage.getItem('remind_time');if(!rt){rt='';}
+  h='<div class="row">أنهى '+done+' اختبارات من '+L.length+'<br>آخر دراسة: '+(localStorage.getItem('last_study')?localStorage.getItem('last_study'):'لم يدرس بعد')+'</div>'+h;
+  h+='<div class="row">تذكير يومي (الساعة):<br><input id="rt" type="time" value="'+rt+'"></div><button class="btn" onclick="saveRt()">حفظ التذكير</button>';
+  h+='<button class="btn" style="background:#e8a0a0" onclick="clearAll()">مسح كل النتائج</button>';
+  box.innerHTML=h;
+}
+function saveRt(){
+  var v=document.getElementById('rt').value;
+  localStorage.setItem('remind_time',v);
+  try{if(window.Notification){Notification.requestPermission();}}catch(e){}
+  alert('تم حفظ التذكير');
+}
+function clearAll(){
+  if(confirm('هل أنت متأكد؟')){
+    var k;var rm=[];
+    for(k=0;k<localStorage.length;k++){var n=localStorage.key(k);if(n.indexOf('prog_')===0){rm.push(n);}}
+    for(k=0;k<rm.length;k++){localStorage.removeItem(rm[k]);}
+    localStorage.removeItem('bonus_stars');
+    show();
+  }
+}
+ask();
+</script>
+</body>
+</html>
