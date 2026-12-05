@@ -635,10 +635,21 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
   if(document.body){init();}else{document.addEventListener('DOMContentLoaded',init);}
 })();
 
-/* --- طبقة الإتاحة للمكفوفين: تُحمّل a11y.js على كل صفحة تستخدم core.js --- */
-(function(){try{
-  if(window.__a11yLoaded||document.getElementById("a11y-script")){return;}
-  var s=document.createElement("script");
-  s.id="a11y-script"; s.src="a11y.js"; s.defer=true;
-  (document.head||document.documentElement).appendChild(s);
-}catch(e){}})();
+/* A11Y: تحميل طبقة الإتاحة إن لم تكن محمّلة في الصفحة */
+(function(){
+  if(window.__shA11yLoader){return;}
+  window.__shA11yLoader=true;
+  var ss=document.getElementsByTagName('script');
+  var i;
+  for(i=0;i<ss.length;i++){
+    if(ss[i].src&&ss[i].src.indexOf('a11y.js')>-1){return;}
+  }
+  try{
+    var t=document.createElement('script');
+    t.src='a11y.js';
+    t.async=true;
+    t.defer=true;
+    t.onerror=function(){};
+    (document.head||document.documentElement).appendChild(t);
+  }catch(e){}
+})();
