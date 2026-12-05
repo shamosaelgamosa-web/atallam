@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دراسات - نهر النيل</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center;padding-bottom:30px}
+h1{font-size:1.8rem;padding:20px 10px 0}
+#txt{font-size:1.5rem;margin:20px;min-height:110px}
+#sum{display:none;text-align:right;background:#12335c;border-radius:20px;margin:16px auto;padding:16px 22px;width:88%;max-width:420px;box-sizing:border-box;font-size:1.2rem;line-height:1.9}
+.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:22px 10px;font-size:1.5rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn:hover{background:#fff}
+.act{background:#00c853}
+.pur{background:#b388ff}
+#pic{font-size:90px;margin-top:10px}
+.bar{display:flex;gap:10px;justify-content:center;padding:10px}
+.sm{width:auto;margin:0;padding:10px 18px;font-size:1.2rem;border-radius:14px}
+body.hc{background:#000}
+body.hc #txt,body.hc h1{color:#ffff00}
+body.hc #sum{background:#000;border:3px solid #ffff00;color:#ffff00}
+</style>
+<script src="core.js"></script>
+</head>
+<body>
+<div class="bar"><button class="btn sm" onclick="big(1)">أ+</button><button class="btn sm" onclick="big(-1)">أ-</button><button class="btn sm" onclick="hc()">🌓 تباين</button></div>
+<h1>🌍 الدراسات الاجتماعية - الصف الأول الإعدادي<br>الدرس الثاني: نهر النيل</h1>
+<div id="pic">📖</div>
+<div id="txt">اضغط ابدأ</div>
+<div id="sum"></div>
+<button class="btn" onclick="start()">▶️ ابدأ</button>
+<a class="btn" href="armuseum.html?lesson=nile">🧊 الواقع المعزز</a>
+<button class="btn" onclick="repeat()">🔁 كرر</button>
+<button class="btn" onclick="next()">⏭️ التالي</button>
+<button class="btn act" onclick="activity()">🧪 النشاط</button>
+<button class="btn act" onclick="howto()">🛠️ طريقة العمل</button>
+<button class="btn pur" onclick="summary()">📋 التلخيص</button>
+<button class="btn pur" onclick="didyou()">💡 هل تعلم؟</button>
+<button class="btn act" onclick="homework()">📝 التكليف</button>
+<a class="btn pur" target="_blank" href="https://www.youtube.com/results?search_query=%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A5%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20%D9%86%D9%87%D8%B1%20%D8%A7%D9%84%D9%86%D9%8A%D9%84">🤟 لغة الإشارة</a>
+<a class="btn" href="s2game.html">🎮 العب</a>
+<a class="btn" href="s2quiz.html">✅ الاختبار</a>
+<a class="btn" href="index.html">🏠 الرئيسية</a>
+<script>
+var lines=[
+"مرحبا بك في درس الدراسات الاجتماعية الثاني. موضوع اليوم هو نهر النيل.",
+"نهر النيل هو أطول أنهار العالم تقريبا.",
+"ينبع النيل من أفريقيا ويجري نحو الشمال.",
+"ويمر النيل في مصر ثم يصب في البحر المتوسط.",
+"حول النيل أرض خضراء خصبة تسمى الوادي والدلتا.",
+"الدلتا هي المنطقة التي ينقسم فيها النيل إلى فرعين قبل البحر.",
+"الفرعان هما فرع رشيد وفرع دمياط.",
+"يستفيد المصريون من النيل في الشرب والزراعة والصيد والنقل.",
+"قال المصريون القدماء إن مصر هبة النيل.",
+"أحسنت. انتهى الدرس."
+];
+var sumLines=[
+"1. النيل من أطول أنهار العالم.",
+"2. النيل يجري نحو الشمال.",
+"3. يصب في البحر المتوسط.",
+"4. حوله أرض خضراء خصبة.",
+"5. الوادي والدلتا من أرضه.",
+"6. الدلتا تنقسم إلى فرعين.",
+"7. فرع رشيد وفرع دمياط.",
+"8. نستفيد منه في الشرب والزراعة.",
+"9. وفي الصيد والنقل.",
+"10. مصر هبة النيل."
+];
+var icons=[
+"👋",
+"🌊",
+"⬆️",
+"🌐",
+"🌾",
+"🔱",
+"🔱",
+"🚜",
+"🏺",
+"🏆"
+];
+var fs=1.5;
+var i=0;
+function big(d){fs=fs+d*0.25;if(fs<1.2){fs=1.2;}if(fs>2.6){fs=2.6;}document.getElementById('txt').style.fontSize=fs+'rem';}
+function hc(){document.body.classList.toggle('hc');}
+function pic(e){document.getElementById('pic').innerText=e;}
+function buzz(){try{if(navigator.vibrate){navigator.vibrate(60);}}catch(e){}}
+function say(t){buzz();
+  speechSynthesis.cancel();
+  document.getElementById('txt').innerText=t;
+  window.scrollTo(0,0);
+  var u=new SpeechSynthesisUtterance(t);
+  u.lang='ar-EG';
+  speechSynthesis.speak(u);
+}
+function hideSum(){document.getElementById('sum').style.display='none';}
+function start(){hideSum();i=0;pic(icons[0]);say(lines[0]);}function repeat(){hideSum();pic(icons[i]);say(lines[i]);}
+function next(){hideSum();if(i<lines.length-1){i++;}pic(icons[i]);say(lines[i]);}
+function activity(){hideSum();pic('🧪');say(" النشاط: ارسم نهر النيل. الهدف أن تتخيل شكل النهر.");}
+function howto(){hideSum();pic('🛠️');say("طريقة العمل. أولا: خذ ورقة وارسم خطا طويلا من الأسفل إلى الأعلى، هذا هو النيل. ثانيا: عند الأعلى قسمه إلى فرعين مثل حرف واي، وهذه هي الدلتا. ثالثا: اكتب في الأعلى البحر المتوسط. رابعا: اشرح الرسمة لأحد أفراد أسرتك.");}
+function homework(){hideSum();pic('📝');say("التكليف: اذكر لأحد من أسرتك ثلاث فوائد للنيل، وقل له أسماء فرعي النيل.");}
+function didyou(){hideSum();pic('💡');say("هل تعلم؟ كان المصريون القدماء يحتفلون بفيضان النيل كل عام لأنه يجلب الخير للأرض. والآن بنينا السد العالي لننظم الماء. اذكر اسم مدينة تقع على النيل.");}
+function summary(){
+  var box=document.getElementById('sum');
+  box.innerHTML=sumLines.join('<br>');
+  box.style.display='block';
+  pic('📋');
+  buzz();
+  window.scrollTo(0,0);
+  document.getElementById('txt').innerText='ملخص الدرس';
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance('ملخص الدرس. '+sumLines.join(' '));
+  u.lang='ar-EG';
+  speechSynthesis.speak(u);
+}
+</script>
+<script src="sh-lesson.js"></script>
+</body>
+</html>
