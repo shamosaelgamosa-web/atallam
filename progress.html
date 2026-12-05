@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقدمي</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center;padding-bottom:30px}
+h1{font-size:1.8rem;padding:20px 10px 0}
+.row{background:#12335c;border-radius:20px;margin:12px auto;padding:14px;width:88%;max-width:420px;box-sizing:border-box;font-size:1.3rem;text-align:right}
+.bar{height:16px;background:#555;border-radius:8px;margin-top:8px}
+.fill{height:16px;border-radius:8px;background:#00c853}
+.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:20px 10px;font-size:1.4rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;text-decoration:none;box-sizing:border-box}
+body.hc{background:#000;color:#ff0}
+</style>
+</head>
+<body>
+<h1>📊 تقدمي</h1>
+<div id="say" style="font-size:1.3rem;margin:10px"></div>
+<div id="list"></div>
+<a class="btn" href="index.html">🏠 رجوع للمواد</a>
+<script>
+var L=[
+['science','🔬 العلوم - الخلية','quiz.html'],
+['science','🔬 العلوم - خلايا الإنسان','quiz2.html'],
+['math','➗ الرياضيات - الكسور','m1quiz.html'],
+['math','➗ الرياضيات - الأعداد الصحيحة','m2quiz.html'],
+['arabic','📖 العربية - أقسام الكلام','a1quiz.html'],
+['arabic','📖 العربية - الجملة','a2quiz.html'],
+['english','🔤 الإنجليزية - التحية','e1quiz.html'],
+['english','🔤 الإنجليزية - الألوان والأرقام','e2quiz.html'],
+['social','🌍 الدراسات - الاتجاهات','s1quiz.html'],
+['social','🌍 الدراسات - نهر النيل','s2quiz.html']];
+var html='';var done=0;var spoken='';
+for(var i=0;i<L.length;i++){
+  var v=null;
+  try{v=JSON.parse(localStorage.getItem('prog_'+L[i][2]));}catch(e){}
+  var pct=0;var txt='لم تبدأ بعد';
+  if(v){pct=Math.round(v.s*100/v.n);txt=v.s+' من '+v.n+' ('+v.d+')';done++;}
+  html+='<div class="row">'+L[i][1]+'<br>'+txt+'<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div></div>';
+  spoken+=L[i][1]+': '+txt+'. ';
+}
+document.getElementById('list').innerHTML=html;
+var head='أنهيت '+done+' اختبارات من '+L.length;
+document.getElementById('say').innerText=head;
+try{var u=new SpeechSynthesisUtterance(head+'. '+spoken);u.lang='ar-EG';speechSynthesis.speak(u);}catch(e){}
+</script>
+</body>
+</html>
