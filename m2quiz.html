@@ -13,6 +13,7 @@ h1{font-size:30px}
 .mic{background:#00c853}
 .home{background:#fff}
 </style>
+<script src="core.js"></script>
 </head>
 <body>
 <h1>📝 اختبار الأعداد الصحيحة</h1>
@@ -147,13 +148,12 @@ function next(){
     setTimeout(show,500);
   }else{
     done=true;
-    document.getElementById('q').textContent='النتيجة: '+score+' من '+Q.length;
+    try{var pk=location.pathname.split('/').pop();localStorage.setItem('prog_'+pk,JSON.stringify({s:score,n:Q.length,d:new Date().toLocaleDateString('ar-EG'),w:wrong}));}catch(e){}document.getElementById('q').textContent=(score*2>=Q.length?'أحسنت يا بطل! ':'لا تيأس، راجع الدرس وحاول مرة أخرى. ')+'النتيجة: '+score+' من '+Q.length;
     document.getElementById('opts').innerHTML='';
     var s='انتهى الاختبار. جبت '+score+' من '+Q.length+'.';
     if(wrong.length===0){
       s+=' ممتاز يا بطل، كل إجاباتك صح!';
-    }else{
-      s+=' راجع في الدرس: '+wrong.join('، ')+'.';
+    }else{s+=' راجع في الدرس: '+wrong.join('، ')+'.';
     }
     say(s);
   }
@@ -165,7 +165,8 @@ function match(t){
     if(t.indexOf(WORDS[k])>-1){return k;}
   }
   return -1;
-}document.getElementById('again').onclick=function(){
+}
+document.getElementById('again').onclick=function(){
   if(!done){speak();}
 };
 var SR=window.SpeechRecognition;
