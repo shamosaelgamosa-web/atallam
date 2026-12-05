@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تقدمي</title>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center;padding-bottom:30px}
+body{margin:0;font-family:Arial,sans-serif;background:#1b2a41;color:#fff;text-align:center;padding-bottom:30px}
 h1{font-size:1.8rem;padding:20px 10px 0}
-.row{background:#12335c;border-radius:20px;margin:12px auto;padding:14px;width:88%;max-width:420px;box-sizing:border-box;font-size:1.3rem;text-align:right}
+.row{border-right:8px solid #8fb8e8;background:#12335c;border-radius:20px;margin:12px auto;padding:14px;width:88%;max-width:420px;box-sizing:border-box;font-size:1.3rem;text-align:right}
 .bar{height:16px;background:#555;border-radius:8px;margin-top:8px}
 .fill{height:16px;border-radius:8px;background:#00c853}
 .btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:20px 10px;font-size:1.4rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;text-decoration:none;box-sizing:border-box}
@@ -19,6 +19,7 @@ body.hc{background:#000;color:#ff0}
 <h1>📊 تقدمي</h1>
 <div id="say" style="font-size:1.3rem;margin:10px"></div>
 <div id="list"></div>
+<a class="btn" href="parent.html">👨‍👩‍👧 ولي الأمر والمعلم</a>
 <a class="btn" href="index.html">🏠 رجوع للمواد</a>
 <script>
 var L=[
@@ -37,16 +38,15 @@ for(var i=0;i<L.length;i++){
   var v=null;
   try{v=JSON.parse(localStorage.getItem('prog_'+L[i][2]));}catch(e){}
   var pct=0;var txt='لم تبدأ بعد';
-  if(v){pct=Math.round(v.s*100/v.n);txt=v.s+' من '+v.n+' ('+v.d+')';done++;stars+=v.s;if(v.w&&v.w.length){txt+='<br>راجع: '+v.w.join('، ');}}
+  if(v){pct=Math.round(v.s*100/v.n);txt=v.s+' من '+v.n+' ('+v.d+')';done++;stars+=v.s;if(v.w){if(v.w.length){txt+='<br>راجع: '+v.w.join('، ');}}}
   html+='<div class="row">'+L[i][1]+'<br>'+txt+'<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div></div>';
   spoken+=L[i][1]+': '+txt.replace(/<br>/g,'. ')+'. ';
 }
 document.getElementById('list').innerHTML=html;
-var title='مستكشف';if(stars>=10){title='مغامر';}if(stars>=25){title='بطل';}if(stars>=40){title='أسطورة';}
+stars+=parseInt(localStorage.getItem('bonus_stars')?localStorage.getItem('bonus_stars'):'0',10);var title='مستكشف';if(stars>=10){title='مغامر';}if(stars>=25){title='بطل';}if(stars>=40){title='أسطورة';}
 var head='أنهيت '+done+' اختبارات من '+L.length+'. معك '+stars+' نجمة. لقبك: '+title;
 document.getElementById('say').innerText='⭐ '+stars+' نجمة | لقبك: '+title+' | أنهيت '+done+' من '+L.length;
 try{var u=new SpeechSynthesisUtterance(head+'. '+spoken);u.lang='ar-EG';speechSynthesis.speak(u);}catch(e){}
 </script>
 </body>
 </html>
-
