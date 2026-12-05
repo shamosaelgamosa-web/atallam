@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عربي - أقسام الكلام</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center;padding-bottom:30px}
+h1{font-size:1.8rem;padding:20px 10px 0}
+#txt{font-size:1.5rem;margin:20px;min-height:110px}
+#sum{display:none;text-align:right;background:#12335c;border-radius:20px;margin:16px auto;padding:16px 22px;width:88%;max-width:420px;box-sizing:border-box;font-size:1.2rem;line-height:1.9}
+.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:22px 10px;font-size:1.5rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn:hover{background:#fff}
+.act{background:#00c853}
+.pur{background:#b388ff}
+#pic{font-size:90px;margin-top:10px}
+.bar{display:flex;gap:10px;justify-content:center;padding:10px}
+.sm{width:auto;margin:0;padding:10px 18px;font-size:1.2rem;border-radius:14px}
+body.hc{background:#000}
+body.hc #txt,body.hc h1{color:#ffff00}
+body.hc #sum{background:#000;border:3px solid #ffff00;color:#ffff00}
+</style>
+<script src="core.js"></script>
+</head>
+<body>
+<div class="bar"><button class="btn sm" onclick="big(1)">أ+</button><button class="btn sm" onclick="big(-1)">أ-</button><button class="btn sm" onclick="hc()">🌓 تباين</button></div>
+<h1>📖 اللغة العربية - الصف الأول الإعدادي<br>الدرس الأول: أقسام الكلام</h1>
+<div id="pic">📖</div>
+<div id="txt">اضغط ابدأ</div>
+<div id="sum"></div>
+<button class="btn" onclick="start()">▶️ ابدأ</button>
+<a class="btn" href="armuseum.html?lesson=word-types">🧊 الواقع المعزز</a>
+<button class="btn" onclick="repeat()">🔁 كرر</button>
+<button class="btn" onclick="next()">⏭️ التالي</button>
+<button class="btn act" onclick="activity()">🧪 النشاط</button>
+<button class="btn act" onclick="howto()">🛠️ طريقة العمل</button>
+<button class="btn pur" onclick="summary()">📋 التلخيص</button>
+<button class="btn pur" onclick="didyou()">💡 هل تعلم؟</button>
+<button class="btn act" onclick="homework()">📝 التكليف</button>
+<a class="btn pur" target="_blank" href="https://www.youtube.com/results?search_query=%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A5%D8%B4%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A7%D8%B3%D9%85%20%D9%88%D8%A7%D9%84%D9%81%D8%B9%D9%84%20%D9%88%D8%A7%D9%84%D8%AD%D8%B1%D9%81">🤟 لغة الإشارة</a>
+<a class="btn" href="a1game.html">🎮 العب</a>
+<a class="btn" href="a1quiz.html">✅ الاختبار</a>
+<a class="btn" href="index.html">🏠 الرئيسية</a>
+<script>
+var lines=[
+"مرحبا بك في درس اللغة العربية. موضوع اليوم هو أقسام الكلام.",
+"الكلام في اللغة العربية ثلاثة أقسام: الاسم، والفعل، والحرف.",
+"الاسم هو كلمة تدل على إنسان أو حيوان أو نبات أو جماد أو مكان. مثل: أحمد، قطة، وردة، كتاب، مدرسة.",
+"الفعل هو كلمة تدل على عمل يحدث في زمن. مثل: كتب، يلعب، اكتب.",
+"للفعل ثلاثة أزمنة: الماضي مثل كتب، والمضارع مثل يكتب، والأمر مثل اكتب.",
+"الحرف هو كلمة لا يظهر معناها إلا مع غيرها. مثل: في، من، على، إلى.",
+"نقول: ذهب أحمد إلى المدرسة. ذهب فعل، وأحمد اسم، وإلى حرف، والمدرسة اسم.",
+"لتعرف الفعل جرب أن تضيف قبله كلمة قد، فنقول قد كتب.",
+"ولتعرف الاسم جرب أن تضيف أل التعريف، مثل الكتاب والمدرسة.",
+"أحسنت. انتهى الدرس."
+];
+var sumLines=[
+"1. الكلام ثلاثة أقسام: اسم وفعل وحرف.",
+"2. الاسم يدل على إنسان أو حيوان أو نبات أو جماد أو مكان.",
+"3. مثال الاسم: أحمد، قطة، كتاب.",
+"4. الفعل يدل على عمل في زمن.",
+"5. الفعل ماض ومضارع وأمر.",
+"6. الماضي: كتب. المضارع: يكتب. الأمر: اكتب.",
+"7. الحرف معناه لا يظهر إلا مع غيره.",
+"8. مثال الحرف: في، من، على، إلى.",
+"9. علامة الفعل: قد قبله.",
+"10. علامة الاسم: أل التعريف."
+];
+var icons=[
+"👋",
+"🗂️",
+"🏫",
+"🏃",
+"⏰",
+"🔗",
+"🧩",
+"🔍",
+"🔎",
+"🏆"
+];
+var fs=1.5;
+var i=0;
+function big(d){fs=fs+d*0.25;if(fs<1.2){fs=1.2;}if(fs>2.6){fs=2.6;}document.getElementById('txt').style.fontSize=fs+'rem';}
+function hc(){document.body.classList.toggle('hc');}
+function pic(e){document.getElementById('pic').innerText=e;}
+function buzz(){try{if(navigator.vibrate){navigator.vibrate(60);}}catch(e){}}
+function say(t){buzz();
+  speechSynthesis.cancel();document.getElementById('txt').innerText=t;
+  window.scrollTo(0,0);
+  var u=new SpeechSynthesisUtterance(t);
+  u.lang='ar-EG';
+  speechSynthesis.speak(u);
+}
+function hideSum(){document.getElementById('sum').style.display='none';}
+function start(){hideSum();i=0;pic(icons[0]);say(lines[0]);}
+function repeat(){hideSum();pic(icons[i]);say(lines[i]);}
+function next(){hideSum();if(i<lines.length-1){i++;}pic(icons[i]);say(lines[i]);}
+function activity(){hideSum();pic('🧪');say(" النشاط: صندوق الكلمات. الهدف أن تفرق بين الاسم والفعل والحرف.");}
+function howto(){hideSum();pic('🛠️');say("طريقة العمل. أولا: احضر ثلاثة أكواب وسمها: اسم، فعل، حرف. ثانيا: اطلب من أحد أفراد أسرتك أن يقول كلمة، مثل قلم أو جرى أو في. ثالثا: ضع قطعة صغيرة في الكوب المناسب. رابعا: كرر مع عشر كلمات، ثم عد ما في كل كوب.");}
+function homework(){hideSum();pic('📝');say("التكليف: اكتب في كراستك ثلاثة أسماء وثلاثة أفعال وثلاثة حروف، أو قلها لأحد من أسرتك إن كنت لا تستطيع الكتابة.");}
+function didyou(){hideSum();pic('💡');say("هل تعلم؟ اللغة العربية من أغنى لغات العالم، وفيها آلاف الكلمات. ومعرفة الاسم والفعل والحرف تساعدك على فهم أي جملة تسمعها. قل جملة من عندك بصوت عال، وحدد الاسم والفعل فيها.");}
+function summary(){
+  var box=document.getElementById('sum');
+  box.innerHTML=sumLines.join('<br>');
+  box.style.display='block';
+  pic('📋');
+  buzz();
+  window.scrollTo(0,0);
+  document.getElementById('txt').innerText='ملخص الدرس';
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance('ملخص الدرس. '+sumLines.join(' '));
+  u.lang='ar-EG';
+  speechSynthesis.speak(u);
+}
+</script>
+<script src="sh-lesson.js"></script>
+</body>
+</html>
