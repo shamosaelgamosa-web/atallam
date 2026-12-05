@@ -1,0 +1,25 @@
+{
+  "name": "أتعلم وأسمع - منصة الدروس",
+  "short_name": "أتعلم وأسمع",
+  "description": "دروس المرحلة الإعدادية: شرح، أنشطة، واقع معزز، واختبارات. تعمل بدون إنترنت بعد أول زيارة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./subjects.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b2a41",
+  "theme_color": "#1b2a41",
+  "categories": ["education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "المواد والدروس", "short_name": "الدروس", "url": "./subjects.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "الواقع المعزز", "short_name": "واقع معزز", "url": "./armuseum.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "تقدمي", "short_name": "تقدمي", "url": "./progress.html", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}
