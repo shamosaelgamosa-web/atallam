@@ -13,6 +13,7 @@ h1{font-size:30px}
 .mic{background:#00c853}
 .home{background:#fff}
 </style>
+<script src="core.js"></script>
 </head>
 <body>
 <h1>📝 اختبار أقسام الكلام</h1>
@@ -147,7 +148,7 @@ function next(){
     setTimeout(show,500);
   }else{
     done=true;
-    document.getElementById('q').textContent='النتيجة: '+score+' من '+Q.length;
+    try{var pk=location.pathname.split('/').pop();localStorage.setItem('prog_'+pk,JSON.stringify({s:score,n:Q.length,d:new Date().toLocaleDateString('ar-EG'),w:wrong}));}catch(e){}document.getElementById('q').textContent=(score*2>=Q.length?'أحسنت يا بطل! ':'لا تيأس، راجع الدرس وحاول مرة أخرى. ')+'النتيجة: '+score+' من '+Q.length;
     document.getElementById('opts').innerHTML='';
     var s='انتهى الاختبار. جبت '+score+' من '+Q.length+'.';
     if(wrong.length===0){
@@ -159,8 +160,7 @@ function next(){
   }
 }
 function match(t){
-  for(var k=0;k<cur.length;k++){
-    if(t.indexOf(cur[k])>-1){return k;}
+  for(var k=0;k<cur.length;k++){if(t.indexOf(cur[k])>-1){return k;}
     if(t.indexOf(NUMS[k])>-1){return k;}
     if(t.indexOf(WORDS[k])>-1){return k;}
   }
@@ -170,7 +170,8 @@ document.getElementById('again').onclick=function(){
   if(!done){speak();}
 };
 var SR=window.SpeechRecognition;
-if(!SR){SR=window.webkitSpeechRecognition;}document.getElementById('mic').onclick=function(){
+if(!SR){SR=window.webkitSpeechRecognition;}
+document.getElementById('mic').onclick=function(){
   if(!SR){say('المتصفح ده مش بيدعم الصوت. استخدم كروم.');return;}
   if(done){return;}
   speechSynthesis.cancel();
