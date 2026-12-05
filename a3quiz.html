@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار الأفعال</title>
+<style>
+body{margin:0;background:#0b1f3a;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px}
+h1{font-size:30px}
+#q{font-size:26px;margin:20px 0;min-height:80px}
+#msg{font-size:22px;min-height:50px;color:#ffd400}
+.btn{display:block;width:100%;box-sizing:border-box;padding:24px 10px;margin:14px 0;font-size:26px;font-weight:bold;border:4px solid #fff;border-radius:24px;background:#ffd400;color:#000;cursor:pointer}
+.mic{background:#00c853}
+.home{background:#fff}
+</style>
+<script src="core.js"></script>
+</head>
+<body>
+<h1>📝 اختبار الأفعال</h1>
+<div id="icon" style="font-size:44px;font-weight:bold;min-height:56px"></div>
+<div id="q"></div>
+<div id="msg"></div>
+<div id="opts"></div>
+<button class="btn mic" id="mic">🎤 جاوب بصوتك</button>
+<button class="btn" id="again">🔁 كرر السؤال</button>
+<button class="btn home" onclick="location.href='a3.html'">🔙 الدرس</button>
+<script>
+var Q=[
+{
+"q": "الفعل الماضي يدل على:",
+"o": [
+"عمل حدث وانتهى",
+"عمل يحدث الآن",
+"طلب القيام بالعمل"
+],
+"a": "عمل حدث وانتهى",
+"t": "الفعل الماضي"
+},
+{
+"q": "يكتب فعل:",
+"o": [
+"مضارع",
+"ماض",
+"أمر"
+],
+"a": "مضارع",
+"t": "الفعل المضارع"
+},
+{
+"q": "اكتب فعل:",
+"o": [
+"أمر",
+"ماض",
+"مضارع"
+],
+"a": "أمر",
+"t": "فعل الأمر"
+},
+{
+"q": "الماضي مبني على:",
+"o": [
+"الفتح",
+"السكون",
+"الضم"
+],
+"a": "الفتح",
+"t": "بناء الماضي"
+},
+{
+"q": "لتحويل المضارع إلى أمر:",
+"o": [
+"نحذف حرف المضارعة",
+"نضيف قد",
+"نضيف أل"
+],
+"a": "نحذف حرف المضارعة",
+"t": "التحويل إلى الأمر"
+}
+];
+var NUMS=['1','2','3'];
+var WORDS=['الأول','التاني','التالت'];
+function flash(ok){
+  var ic=document.getElementById('icon');
+  try{if(navigator.vibrate){if(ok){navigator.vibrate(120);}else{navigator.vibrate([200,100,200]);}}}catch(e){}
+  if(ok){ic.textContent='✅ صح';document.body.style.background='#0a6b2c';}
+  else{ic.textContent='❌ غلط';document.body.style.background='#8b1a1a';}
+  setTimeout(function(){document.body.style.background='#0b1f3a';ic.textContent='';},1500);
+}
+var i=0;
+var score=0;
+var done=false;
+var cur=[];
+var wrong=[];
+function say(t,cb){
+  document.getElementById('msg').textContent=t;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang='ar-EG';
+    u.rate=0.95;
+    u.onend=function(){if(cb){cb();}};
+    speechSynthesis.speak(u);
+  }catch(e){if(cb){cb();}}
+}
+function shuffle(a){
+  var b=a.slice();
+  for(var j=b.length-1;j>0;j--){
+    var r=Math.floor(Math.random()*(j+1));
+    var tmp=b[j];
+    b[j]=b[r];
+    b[r]=tmp;
+  }
+  return b;
+}
+function show(){
+  var x=Q[i];
+  cur=shuffle(x.o);
+  document.getElementById('q').textContent='سؤال '+(i+1)+': '+x.q;
+  var h='';
+  for(var k=0;k<cur.length;k++){
+    h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+cur[k]+'</button>';
+  }
+  document.getElementById('opts').innerHTML=h;
+  speak();
+}
+function speak(){
+  var x=Q[i];
+  var t='سؤال '+(i+1)+'. '+x.q+' ';
+  for(var k=0;k<cur.length;k++){
+    t+='الاختيار '+(k+1)+': '+cur[k]+'. ';
+  }
+  say(t);
+}
+function pick(k){
+  if(done){return;}
+  var x=Q[i];
+  if(cur[k]===x.a){
+    score++;flash(true);
+    say('أحسنت! إجابة صحيحة',next);
+  }else{
+    wrong.push(x.t);flash(false);
+    say('إجابة غير صحيحة. راجع جزء '+x.t+' في الدرس. الإجابة الصحيحة هي '+x.a,next);
+  }
+}
+function next(){
+  i++;
+  if(i<Q.length){
+    setTimeout(show,500);
+  }else{
+    done=true;
+    try{var pk=location.pathname.split('/').pop();localStorage.setItem('prog_'+pk,JSON.stringify({s:score,n:Q.length,d:new Date().toLocaleDateString('ar-EG'),w:wrong}));}catch(e){}document.getElementById('q').textContent=(score*2>=Q.length?'أحسنت يا بطل! ':'لا تيأس، راجع الدرس وحاول مرة أخرى. ')+'النتيجة: '+score+' من '+Q.length;
+    document.getElementById('opts').innerHTML='';
+    var s='انتهى الاختبار. جبت '+score+' من '+Q.length+'.';
+    if(wrong.length===0){
+      s+=' ممتاز يا بطل، كل إجاباتك صح!';
+    }else{
+      s+=' راجع في الدرس: '+wrong.join('، ')+'.';
+    }
+    say(s);
+  }
+}
+function match(t){
+  for(var k=0;k<cur.length;k++){if(t.indexOf(cur[k])>-1){return k;}
+    if(t.indexOf(NUMS[k])>-1){return k;}
+    if(t.indexOf(WORDS[k])>-1){return k;}
+  }
+  return -1;
+}
+document.getElementById('again').onclick=function(){
+  if(!done){speak();}
+};
+var SR=window.SpeechRecognition;
+if(!SR){SR=window.webkitSpeechRecognition;}
+document.getElementById('mic').onclick=function(){
+  if(!SR){say('المتصفح ده مش بيدعم الصوت. استخدم كروم.');return;}
+  if(done){return;}
+  speechSynthesis.cancel();
+  var r=new SR();
+  r.lang='ar-EG';
+  document.getElementById('msg').textContent='🎤 أنا بسمعك...';
+  r.onresult=function(e){
+    var found=match(e.results[0][0].transcript);
+    if(found>-1){pick(found);}
+    else{say('ما فهمتش، قول رقم الاختيار');}
+  };
+  r.onerror=function(){say('ما سمعتكش، اضغط وحاول تاني');};
+  r.start();
+};
+window.onload=show;
+</script>
+</body>
+</html>
