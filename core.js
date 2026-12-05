@@ -123,9 +123,10 @@ function readAll(){
   t=t.replace(/🎤|🐢|🐇|🔇|🔊|🌙|📢/g,'');
   say(t.slice(0,1500));
 }
-function fab(txt,fn,pos){
+function fab(txt,fn,pos,key){
   var b=document.createElement('button');
   b.className='sh_fab';b.textContent=txt;b.style.left=pos+'px';b.onclick=fn;
+  if(key){b.setAttribute('data-k',key);}
   document.body.appendChild(b);
   return b;
 }
@@ -136,12 +137,12 @@ function init(){
   bub=document.getElementById('sh_bub');
   mascot.onclick=function(){speakBubble('أنا نور! أنا معك، يلا نتعلم',true);};
   var bar=document.createElement('div');bar.id='sh_bar';document.body.appendChild(bar);
-  fab('🎤',listen,10);
-  fab('🐢',function(){var r=rate()-0.1;if(r<0.5){r=0.5;}localStorage.setItem('voice_rate',String(r));speakBubble('سرعة الصوت '+r.toFixed(1),false);},62);
-  fab('🐇',function(){var r=rate()+0.1;if(r>1.5){r=1.5;}localStorage.setItem('voice_rate',String(r));speakBubble('سرعة الصوت '+r.toFixed(1),false);},114);
-  fab('📢',readAll,166);
-  var mb=fab(muted?'🔇':'🔊',function(){muted=!muted;localStorage.setItem('sh_mute',muted?'1':'0');mb.textContent=muted?'🔇':'🔊';},218);
-  fab('🌙',function(){document.documentElement.classList.toggle('sh_night');},270);
+  fab('🎤',listen,10,'mic');
+  fab('🐢',function(){window.shRateStep(-0.1);speakBubble('سرعة الصوت '+window.shRate().toFixed(1),false);},62,'slow');
+  fab('🐇',function(){window.shRateStep(0.1);speakBubble('سرعة الصوت '+window.shRate().toFixed(1),false);},114,'fast');
+  fab('📢',readAll,166,'read');
+  var mb=fab(muted?'🔇':'🔊',function(){muted=!muted;localStorage.setItem('sh_mute',muted?'1':'0');mb.textContent=muted?'🔇':'🔊';},218,'mute');
+  fab('🌙',function(){document.documentElement.classList.toggle('sh_night');},270,'night');
   applyBg();
   new MutationObserver(applyBg).observe(document.body,{attributes:true,attributeFilter:['style']});
   /* feedback sounds and quiz end */
@@ -414,4 +415,197 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
   };
   s.__oneVoice=true;
   try{speechSynthesis.onvoiceschanged=function(){};}catch(e){}
+})();
+
+/* ===== لوحة التحكم: إعدادات الطالب على كل صفحات المنصة ===== */
+(function(){
+  var KEY='sh_control';
+  var HIDE=[['mic','الأوامر الصوتية'],['slow','زر إبطاء الصوت'],['fast','زر تسريع الصوت'],['read','قراءة الصفحة'],['mute','صوت التنبيهات'],['night','الوضع الليلي'],['mascot','المساعد نور'],['tools','قائمة الأدوات']];
+  var THEMES=[['normal','عادي'],['contrast','تباين عالٍ'],['light','فاتح'],['dark','داكن هادئ']];
+  var S={font:100,theme:'normal',voice:1,rate:0.9,hide:{}};
+  function load(){
+    var raw=null,k;
+    try{raw=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){raw=null;}
+    if(raw&&typeof raw==='object'){
+      if(typeof raw.font==='number'&&raw.font>=80&&raw.font<=150){S.font=raw.font;}
+      if(typeof raw.theme==='string'){S.theme=raw.theme;}
+      if(raw.voice===0||raw.voice===1){S.voice=raw.voice;}
+      if(typeof raw.rate==='number'&&raw.rate>=0.5&&raw.rate<=1.5){S.rate=raw.rate;}
+      if(raw.hide&&typeof raw.hide==='object'){for(k in raw.hide){if(raw.hide[k]){S.hide[k]=1;}}}
+    }else{
+      var vr=parseFloat(localStorage.getItem('voice_rate'));
+      if(vr&&vr>=0.5&&vr<=1.5){S.rate=vr;}
+    }
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  var de=document.documentElement;
+  function strip(c,re){return c.replace(re,'').replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');}
+  function applyTheme(){
+    var c=strip(' '+de.className+' ',/\s?sh_t_[a-z]+/g);
+    if(S.theme!=='normal'){c=c+' sh_t_'+S.theme;}
+    de.className=strip(c,/$^/);
+  }
+  function applyHide(){
+    var c=strip(' '+de.className+' ',/\s?sh_h_[a-z]+/g),k;
+    for(k in S.hide){if(S.hide[k]){c=c+' sh_h_'+k;}}
+    de.className=strip(c,/$^/);
+  }
+  function applyFont(){de.style.fontSize=S.font+'%';}
+  function applyAll(){applyTheme();applyHide();applyFont();}
+  var sp=window.speechSynthesis;
+  function patchVoice(){
+    if(!sp||sp.__shCtl){return;}
+    var orig=sp.speak.bind(sp);
+    sp.speak=function(u){
+      try{
+        if(!S.voice&&!sp.__shForce){sp.cancel();return;}
+        u.rate=S.rate;
+      }catch(e){}
+      return orig(u);
+    };
+    sp.__shCtl=true;
+  }
+  window.shRate=function(){return S.rate;};
+  window.shRateStep=function(d){
+    var r=Math.round((S.rate+d)*10)/10;
+    if(r<0.5){r=0.5;}
+    if(r>1.5){r=1.5;}
+    S.rate=r;save();
+    try{localStorage.setItem('voice_rate',String(r));}catch(e){}
+    refresh();
+  };
+  var css='@keyframes shnone{to{opacity:1}}'+
+  'html.sh_h_mic .sh_fab[data-k="mic"],html.sh_h_slow .sh_fab[data-k="slow"],html.sh_h_fast .sh_fab[data-k="fast"],html.sh_h_read .sh_fab[data-k="read"],html.sh_h_mute .sh_fab[data-k="mute"],html.sh_h_night .sh_fab[data-k="night"]{display:none !important}'+
+  'html.sh_h_mascot #sh_mascot{display:none !important}'+
+  'html.sh_h_tools #sh_tools_btn{display:none !important}'+
+  'html.sh_t_contrast body{background:#000 !important;color:#ffff00 !important}'+
+  'html.sh_t_contrast h1,html.sh_t_contrast #txt,html.sh_t_contrast #say,html.sh_t_contrast .row,html.sh_t_contrast #sum,html.sh_t_contrast .sub{color:#ffff00 !important}'+
+  'html.sh_t_contrast .row,html.sh_t_contrast .sub,html.sh_t_contrast #sum{background:#000 !important;border:3px solid #ffff00 !important}'+
+  'html.sh_t_contrast .btn{background:#ffff00 !important;color:#000 !important;border-color:#fff !important}'+
+  'html.sh_t_light body{background:#f7f7f7 !important;color:#111 !important}'+
+  'html.sh_t_light h1,html.sh_t_light #txt,html.sh_t_light #say{color:#111 !important}'+
+  'html.sh_t_light .row,html.sh_t_light .sub,html.sh_t_light #sum{background:#fff !important;color:#111 !important;border:2px solid #cfcfcf !important}'+
+  'html.sh_t_light .btn{background:#ffd400 !important;color:#000 !important}'+
+  'html.sh_t_dark body{background:#1c2733 !important;color:#e3ebf3 !important}'+
+  'html.sh_t_dark h1,html.sh_t_dark #txt,html.sh_t_dark #say{color:#e3ebf3 !important}'+
+  'html.sh_t_dark .row,html.sh_t_dark .sub,html.sh_t_dark #sum{background:#243546 !important;color:#e3ebf3 !important}'+
+  '.sh_panel{position:fixed;top:0;right:0;bottom:0;left:0;background:#081220;z-index:10000;color:#fff;padding:16px 12px 30px;overflow-y:auto;text-align:right;direction:rtl;font-family:inherit}'+
+  '.sh_panel .sh_in{max-width:480px;margin:0 auto}'+
+  '.sh_sec{font-size:1.15rem;font-weight:bold;margin:18px 0 6px;color:#ffd400}'+
+  '.sh_row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;justify-content:center}'+
+  '.sh_b{padding:12px 18px;font-size:1.05rem;font-weight:bold;border:3px solid #fff;border-radius:14px;background:#ffd400;color:#000;cursor:pointer;font-family:inherit}'+
+  '.sh_val{font-size:1.1rem;min-width:64px;text-align:center;display:inline-block}'+
+  '.sh_lbl{font-size:1.05rem}'+
+  '.sh_theme{padding:10px 14px;font-size:1rem;border:3px solid #fff;border-radius:14px;background:#33475e;color:#fff;cursor:pointer;font-family:inherit}'+
+  '.sh_theme.on{background:#00c853;color:#fff}'+
+  '.sh_hide{display:flex;align-items:center;gap:10px;font-size:1.05rem;margin:6px 0;padding:8px 6px;border-bottom:1px solid #2b3c50}'+
+  '.sh_hide input{width:24px;height:24px}'+
+  '#sh_set_btn{position:fixed;left:10px;bottom:130px;z-index:900;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#e8e8e8;color:#000;font-size:1.4rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}';
+  function injectCss(){
+    var st=document.createElement('style');
+    st.id='sh_ctl_css';st.textContent=css;
+    (document.head||document.documentElement).appendChild(st);
+  }
+  var panel=null;
+  function el(id){return document.getElementById(id);}
+  function refresh(){
+    if(!panel){return;}
+    var v=el('sh_f_val'),r=el('sh_rate'),rv=el('sh_rate_val'),vb=el('sh_v_tog'),i,t;
+    if(v){v.textContent=S.font+'%';}
+    if(r){r.value=String(Math.round(S.rate*10));}
+    if(rv){rv.textContent=S.rate.toFixed(1);}
+    if(vb){vb.textContent=S.voice?'الصوت: يعمل':'الصوت: متوقف';vb.style.background=S.voice?'#00c853':'#ff8a80';}
+    for(i=0;i<THEMES.length;i++){
+      t=el('sh_th_'+THEMES[i][0]);
+      if(t){t.className='sh_theme'+(S.theme===THEMES[i][0]?' on':'');}
+    }
+  }
+  function build(){
+    var h='<div class="sh_in"><div style="font-size:1.45rem;font-weight:bold;text-align:center">⚙️ التحكم في المنصة</div>';
+    h+='<div class="sh_sec">حجم الخط</div><div class="sh_row"><button class="sh_b" id="sh_f_minus">أ-</button><span class="sh_val" id="sh_f_val">100%</span><button class="sh_b" id="sh_f_plus">أ+</button></div>';
+    h+='<div class="sh_sec">الألوان</div><div class="sh_row" id="sh_themes"></div>';
+    h+='<div class="sh_sec">الصوت</div><div class="sh_row"><button class="sh_b" id="sh_v_tog">الصوت: يعمل</button><button class="sh_b" id="sh_v_test">تجربة الصوت</button></div>';
+    h+='<div class="sh_row"><span class="sh_lbl">سرعة الكلام</span><input id="sh_rate" type="range" min="5" max="15" step="1" style="width:55%"><span class="sh_val" id="sh_rate_val">0.9</span></div>';
+    h+='<div class="sh_sec">إخفاء ما لا تحتاجه</div><div id="sh_hides"></div>';
+    h+='<div class="sh_row" style="margin-top:22px"><button class="sh_b" id="sh_reset" style="background:#ff8a80">استعادة الإعدادات الأصلية</button><button class="sh_b" id="sh_close">إغلاق</button></div>';
+    h+='</div>';
+    return h;
+  }
+  function wire(){
+    var i;
+    var th=el('sh_themes');
+    if(th){
+      for(i=0;i<THEMES.length;i++){
+        var b=document.createElement('button');
+        b.className='sh_theme';b.id='sh_th_'+THEMES[i][0];b.textContent=THEMES[i][1];
+        b.setAttribute('data-th',THEMES[i][0]);
+        b.onclick=function(ev){S.theme=ev.currentTarget.getAttribute('data-th');save();applyTheme();refresh();};
+        th.appendChild(b);
+      }
+    }
+    var hd=el('sh_hides');
+    if(hd){
+      for(i=0;i<HIDE.length;i++){
+        var lab=document.createElement('label');
+        lab.className='sh_hide';
+        lab.innerHTML='<input type="checkbox" data-h="'+HIDE[i][0]+'"><span>'+HIDE[i][1]+'</span>';
+        hd.appendChild(lab);
+      }
+      var cbs=hd.getElementsByTagName('input');
+      for(i=0;i<cbs.length;i++){
+        cbs[i].checked=!!S.hide[cbs[i].getAttribute('data-h')];
+        cbs[i].onchange=function(ev){
+          var k=ev.currentTarget.getAttribute('data-h');
+          if(ev.currentTarget.checked){S.hide[k]=1;}else{delete S.hide[k];}
+          save();applyHide();
+        };
+      }
+    }
+    el('sh_f_minus').onclick=function(){S.font=Math.max(80,S.font-10);save();applyFont();refresh();};
+    el('sh_f_plus').onclick=function(){S.font=Math.min(150,S.font+10);save();applyFont();refresh();};
+    el('sh_v_tog').onclick=function(){S.voice=S.voice?0:1;save();refresh();};
+    el('sh_v_test').onclick=function(){
+      try{
+        sp.__shForce=true;
+        sp.cancel();
+        var u=new SpeechSynthesisUtterance('هذا اختبار للصوت. سرعة الكلام الآن مناسبة.');
+        u.lang='ar-EG';
+        u.onend=function(){sp.__shForce=false;};
+        sp.speak(u);
+        setTimeout(function(){sp.__shForce=false;},4000);
+      }catch(e){}
+    };
+    el('sh_rate').oninput=function(ev){S.rate=parseInt(ev.currentTarget.value,10)/10;save();try{localStorage.setItem('voice_rate',String(S.rate));}catch(e){}refresh();};
+    el('sh_reset').onclick=function(){
+      S={font:100,theme:'normal',voice:1,rate:0.9,hide:{}};
+      try{localStorage.removeItem('voice_rate');}catch(e){}
+      save();applyAll();refresh();
+      var cbs=document.querySelectorAll('#sh_hides input');
+      var j;for(j=0;j<cbs.length;j++){cbs[j].checked=false;}
+    };
+    el('sh_close').onclick=function(){closePanel();};
+  }
+  function closePanel(){
+    if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);}
+    panel=null;
+  }
+  window.shOpenSettings=function(){
+    if(panel){refresh();return;}
+    panel=document.createElement('div');
+    panel.className='sh_panel';panel.id='sh_panel';
+    panel.innerHTML=build();
+    document.body.appendChild(panel);
+    wire();refresh();
+  };
+  function addBtn(){
+    if(document.getElementById('sh_set_btn')){return;}
+    var b=document.createElement('button');
+    b.id='sh_set_btn';b.textContent='⚙️';b.title='التحكم في المنصة';
+    b.onclick=window.shOpenSettings;
+    document.body.appendChild(b);
+  }
+  function init(){
+    load();applyAll();patchVoice();injectCss();addBtn();
+  }
+  if(document.body){init();}else{document.addEventListener('DOMContentLoaded',init);}
 })();
