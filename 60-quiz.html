@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار الخلية</title>
+<style>
+body{margin:0;background:#0b1f3a;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px}
+h1{font-size:30px}
+#q{font-size:26px;margin:20px 0;min-height:80px}
+#msg{font-size:22px;min-height:50px;color:#ffd400}
+.btn{display:block;width:100%;box-sizing:border-box;padding:24px 10px;margin:14px 0;font-size:26px;font-weight:bold;border:4px solid #fff;border-radius:24px;background:#ffd400;color:#000;cursor:pointer}
+.btn:focus{outline:5px solid #00e5ff;outline-offset:3px}
+.mic{background:#00c853}
+.home{background:#fff}
+.gray{background:#d9d9d9}
+</style>
+<script src="core.js"></script>
+</head>
+<body>
+<h1>📝 اختبار درس الخلية</h1>
+<div id="icon" style="font-size:44px;font-weight:bold;min-height:56px"></div>
+<div id="q"></div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="opts"></div>
+<button class="btn mic" id="mic">🎤 جاوب بصوتك</button>
+<button class="btn" id="again">🔁 اسمع السؤال تاني</button>
+<button class="btn gray" id="stopmic">⏸️ وقف الاستماع</button>
+<button class="btn home" onclick="location.href='index.html'">🏠 الرئيسية</button>
+<script>
+var Q=[
+{q:'ما هي وحدة بناء الكائن الحي؟',o:['الخلية','العظمة','الورقة'],a:'الخلية',t:'تعريف الخلية'},
+{q:'أي جزء في الخلية يتحكم في نشاطها؟',o:['النواة','الجدار','الماء'],a:'النواة',t:'النواة'},
+{q:'أي جزء يحيط بالخلية ويحميها؟',o:['الغشاء الخلوي','النواة','الميتوكوندريا'],a:'الغشاء الخلوي',t:'الغشاء الخلوي'},
+{q:'أي جزء في الخلية النباتية يعطيها اللون الأخضر؟',o:['البلاستيدات الخضراء','النواة','الغشاء'],a:'البلاستيدات الخضراء',t:'البلاستيدات الخضراء'}
+];
+var WORDS=[['1','واحد','واحدة','الاول','الأول','اول','أول'],['2','اتنين','اثنين','تاني','تاني','التاني','الثاني','التانى'],['3','تلاتة','ثلاثة','تلات','التالت','الثالث','التالت']];
+var i=0;
+var score=0;
+var done=false;
+var cur=[];
+var wrong=[];
+var rec=null;
+var listening=false;
+var autoTimer=null;
+var tries=0;
+
+function SR(){
+  return window.SpeechRecognition||window.webkitSpeechRecognition||null;
+}
+function norm(t){
+  t=t||'';
+  t=t.replace(/[\u064B-\u0652\u0670\u0640]/g,'');
+  t=t.replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+  t=t.replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);});
+  t=t.replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-0x06F0);});
+  return t.replace(/\s+/g,' ').trim();
+}
+function say(t,cb){
+  document.getElementById('msg').textContent=t;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang='ar-EG';
+    u.rate=0.9;
+    u.onend=function(){if(cb){cb();}};
+    speechSynthesis.speak(u);
+  }catch(e){if(cb){cb();}}
+}
+function shuffle(a){
+  var b=a.slice();
+  for(var j=b.length-1;j>0;j--){
+    var r=Math.floor(Math.random()*(j+1));
+    var tmp=b[j];b[j]=b[r];b[r]=tmp;
+  }
+  return b;
+}
+function show(){
+  var x=Q[i];
+  cur=shuffle(x.o);
+  document.getElementById('q').textContent='سؤال '+(i+1)+': '+x.q;
+  var h='';
+  for(var k=0;k<cur.length;k++){
+    h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+cur[k]+'</button>';
+  }
+  document.getElementById('opts').innerHTML=h;
+  tries=0;
+  speak();
+}
+function speak(){
+  var x=Q[i];
+  var t='سؤال '+(i+1)+'. '+x.q+' ';
+  for(var k=0;k<cur.length;k++){
+    t+='الاختيار '+(k+1)+': '+cur[k]+'. ';
+  }
+  t+='قول رقم الاختيار.';
+  say(t,function(){setTimeout(listen,600);});
+}
+function stopListen(){
+  if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
+  if(rec){
+    try{rec.abort();}catch(e){}
+    rec=null;
+  }
+  listening=false;
+}
+function listen(){
+  var S=SR();
+  if(!S){
+    document.getElementById('msg').textContent='المتصفح ده مش بيدعم الصوت. اضغط على الاختيار.';
+    return;
+  }
+  if(done||listening){return;}
+  stopListen();
+  try{
+    rec=new S();
+    rec.lang='ar-EG';
+    rec.interimResults=false;
+    rec.maxAlternatives=3;
+    listening=true;
+    document.getElementById('msg').textContent='🎤 بسمعك... قول رقم الاختيار';
+    rec.onresult=function(e){
+      listening=false;
+      var found=-1;
+      var j;
+      for(j=0;j<e.results[0].length;j++){
+        found=match(e.results[0][j].transcript);
+        if(found>-1){break;}
+      }
+      if(found>-1){
+        pick(found);
+      }else{
+        tries++;
+        if(tries<2){
+          say('ما فهمتش. قول رقم الاختيار: واحد، اتنين، ولا تلاتة.',function(){setTimeout(listen,400);});
+        }else{
+          say('ما سمعتكش. اضغط على الاختيار بإيدك، أو اضغط «جاوب بصوتك» تاني.');
+        }
+      }
+    };
+    rec.onerror=function(){
+      listening=false;
+      if(tries<2){
+        tries++;
+        setTimeout(listen,600);
+      }else{
+        document.getElementById('msg').textContent='المايك مش شغال. اضغط على الاختيار بإيدك.';
+      }
+    };
+    rec.onend=function(){listening=false;};
+    rec.start();
+  }catch(e){
+    listening=false;
+  }
+}
+function match(t){
+  var s=norm(t);
+  if(!s){return -1;}
+  var k;
+  for(k=0;k<cur.length;k++){
+    if(s.indexOf(norm(cur[k]))>-1){return k;}
+  }
+  for(k=0;k<cur.length&&k<WORDS.length;k++){
+    var w=WORDS[k];
+    var j;
+    for(j=0;j<w.length;j++){
+      if(s===norm(w[j])){return k;}
+    }
+    for(j=0;j<w.length;j++){
+      if(s.indexOf(' '+norm(w[j])+' ')>-1||s.indexOf(' '+norm(w[j]))===0){return k;}
+    }
+  }
+  var m=s.match(/\b([123])\b/);
+  if(m){return parseInt(m[1],10)-1;}
+  return -1;
+}
+function flash(ok){
+  var ic=document.getElementById('icon');
+  try{if(navigator.vibrate){if(ok){navigator.vibrate(120);}else{navigator.vibrate([200,100,200]);}}}catch(e){}
+  if(ok){ic.textContent='✅ صح';document.body.style.background='#0a6b2c';}
+  else{ic.textContent='❌ غلط';document.body.style.background='#8b1a1a';}
+  setTimeout(function(){document.body.style.background='#0b1f3a';ic.textContent='';},1500);
+}
+function pick(k){
+  if(done){return;}
+  stopListen();
+  var x=Q[i];
+  if(cur[k]===x.a){
+    score++;flash(true);
+    say('أحسنت! إجابة صحيحة',next);
+  }else{
+    wrong.push(x.t);flash(false);
+    say('إجابة غير صحيحة. راجع جزء '+x.t+' في الدرس. الإجابة الصحيحة هي '+x.a,next);
+  }
+}
+function next(){
+  i++;
+  if(i<Q.length){
+    setTimeout(show,600);
+  }else{
+    done=true;
+    document.getElementById('q').textContent='النتيجة: '+score+' من '+Q.length;
+    document.getElementById('opts').innerHTML='';
+    var s='انتهى الاختبار. جبت '+score+' من '+Q.length+'.';
+    if(wrong.length===0){
+      s+=' ممتاز يا بطل، كل إجاباتك صح!';
+    }else{
+      s+=' راجع في الدرس: '+wrong.join('، ')+'.';
+    }
+    say(s);
+  }
+}
+document.getElementById('again').onclick=function(){
+  stopListen();
+  if(!done){speak();}
+  else{say('النتيجة: '+score+' من '+Q.length+'.');}
+};
+document.getElementById('mic').onclick=function(){
+  tries=0;
+  speechSynthesis.cancel();
+  listen();
+};
+document.getElementById('stopmic').onclick=function(){
+  stopListen();
+  document.getElementById('msg').textContent='وقفت الاستماع. اضغط «جاوب بصوتك» لو عايز تجاوب بصوتك تاني.';
+};
+window.addEventListener('load',function(){setTimeout(show,300);});
+</script>
+</body>
+</html>
