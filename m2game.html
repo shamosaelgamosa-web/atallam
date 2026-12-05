@@ -14,6 +14,7 @@ h1{font-size:30px}
 .mic{background:#00c853}
 .home{background:#fff}
 </style>
+<script src="core.js"></script>
 </head>
 <body>
 <h1>🛗 رحلة الأعداد</h1>
@@ -158,8 +159,8 @@ function show(){
   speak();
 }
 function speak(){
-  var x=R[i];
-  var t='الجولة '+(i+1)+'. '+x.q+' ';for(var k=0;k<cur.length;k++){
+  var x=R[i];var t='الجولة '+(i+1)+'. '+x.q+' ';
+  for(var k=0;k<cur.length;k++){
     t+='الاختيار '+(k+1)+': '+cur[k]+'. ';
   }
   say(t);
