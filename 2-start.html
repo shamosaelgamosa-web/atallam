@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار تشخيصي - من أين أبدأ؟</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b1f3a;color:#fff;text-align:center;padding-bottom:30px}
+h1{font-size:1.8rem;padding:20px 10px 0}
+#txt{font-size:1.5rem;margin:20px;min-height:110px}
+#sum{display:none;text-align:right;background:#12335c;border-radius:20px;margin:16px auto;padding:16px 22px;width:88%;max-width:420px;box-sizing:border-box;font-size:1.2rem;line-height:1.9}
+.btn{display:block;width:88%;max-width:420px;margin:14px auto;padding:22px 10px;font-size:1.5rem;font-weight:bold;border:4px solid #fff;border-radius:20px;background:#ffd400;color:#000;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn:hover{background:#fff}
+.act{background:#00c853}
+.pur{background:#b388ff}
+#pic{font-size:90px;margin-top:10px}
+.bar{display:flex;gap:10px;justify-content:center;padding:10px}
+.sm{width:auto;margin:0;padding:10px 18px;font-size:1.2rem;border-radius:14px}
+body.hc{background:#000}
+body.hc #txt,body.hc h1{color:#ffff00}
+body.hc #sum{background:#000;border:3px solid #ffff00;color:#ffff00}
+body.hc #prog{color:#ffff00}
+#prog{font-size:1.2rem;margin:6px auto;color:#cfe3ff}
+#ch{display:none}
+.choice{background:#ffffff;color:#000}
+.choice.ok{background:#00c853 !important;color:#000}
+.choice.no{background:#e57373 !important;color:#000}
+#last{font-size:1.1rem;color:#ffd400;margin:4px auto 0}
+.reslink{display:block;background:#2a4a75;border:2px solid #fff;border-radius:14px;color:#fff;padding:10px;margin:8px 0;text-decoration:none;font-weight:bold}
+</style>
+<script src="core.js"></script>
+</head>
+<body>
+<div class="bar"><button class="btn sm" onclick="big(1)">أ+</button><button class="btn sm" onclick="big(-1)">أ-</button><button class="btn sm" onclick="hc()">🌓 تباين</button></div>
+<h1>🧭 اختبار تشخيصي<br>من أين أبدأ؟</h1>
+<div id="last"></div>
+<div id="pic">🧭</div>
+<div id="txt">١٥ سؤالًا قصيرًا في المواد الخمس. اضغط ابدأ، وفي النهاية سأخبرك من أي درس تبدأ.</div>
+<div id="prog"></div>
+<div id="ch"></div>
+<div id="sum"></div>
+<button class="btn" id="bStart" onclick="start()">▶️ ابدأ الاختبار</button>
+<button class="btn sm" id="bHear" style="display:none" onclick="hear()">🔊 اسمع السؤال</button>
+<a class="btn pur" href="subjects.html">📚 المواد</a>
+<a class="btn" href="index.html">🏠 الرئيسية</a>
+<script>
+var SN={sc:'العلوم',m:'الرياضيات',a:'اللغة العربية',e:'اللغة الإنجليزية',s:'الدراسات الاجتماعية'};
+var LESSONS={
+sc:[['lesson.html','الدرس الأول: الخلية'],['lesson2.html','الدرس الثاني: خلايا جسم الإنسان']],
+m:[['m1.html','الدرس الأول: الكسور'],['m2.html','الدرس الثاني: الأعداد الصحيحة']],
+a:[['a1.html','الدرس الأول: أقسام الكلام'],['a2.html','الدرس الثاني: الجملة الاسمية والفعلية']],
+e:[['e1.html','الدرس الأول: التحية والتعارف'],['e2.html','الدرس الثاني: الألوان والأرقام']],
+s:[['s1.html','الدرس الأول: الاتجاهات الجغرافية'],['s2.html','الدرس الثاني: نهر النيل']]
+};
+var QS=[
+{s:'sc',q:'أين يبدأ هضم الطعام في جسم الإنسان؟',c:['الفم','المعدة','الأمعاء'],a:0},
+{s:'sc',q:'ما الغاز الذي يحتاجه جسم الإنسان من الهواء لكي يتنفس؟',c:['الأكسجين','ثاني أكسيد الكربون','النيتروجين'],a:0},
+{s:'sc',q:'ما العضو الذي يضخ الدم في جسم الإنسان؟',c:['القلب','الرئة','المخ'],a:0},
+{s:'m',q:'١٢ ÷ ٣ = كم؟',c:['٤','٣','٦'],a:0},
+{s:'m',q:'النسبة ٥ إلى ١٠ في أبسط صورة هي:',c:['١ : ٢','١ : ٥','٢ : ٥'],a:0},
+{s:'m',q:'مساحة مربع طول ضلعه ٤ سنتيمترات تساوي:',c:['١٦ سنتيمترًا مربعًا','٨ سنتيمترات مربعة','١٢ سنتيمترًا مربعًا'],a:0},
+{s:'a',q:'كلمة «يكتب» فعل:',c:['مضارع','ماضٍ','أمر'],a:0},
+{s:'a',q:'اختر الضمير المناسب: «..... ذهبَ إلى المدرسة» (ولد واحد):',c:['هو','هم','أنا'],a:0},
+{s:'a',q:'جمع كلمة «كتاب» هو:',c:['كُتُب','كاتب','مكتبة'],a:0},
+{s:'e',q:'ما معنى كلمة Family؟',c:['العائلة','المدرسة','الطعام'],a:0},
+{s:'e',q:'ما معنى كلمة Brother؟',c:['الأخ','الأخت','العم'],a:0},
+{s:'e',q:'اختر الجملة الإنجليزية الصحيحة:',c:['I wake up at seven','I wakes up at seven','I wake up yesterday'],a:0},
+{s:'s',q:'خطوط الطول ودوائر العرض تفيد في:',c:['تحديد الأماكن على الخريطة','قياس درجة الحرارة','معرفة أحوال الطقس'],a:0},
+{s:'s',q:'خط الاستواء هو:',c:['أكبر دوائر العرض','أطول خطوط الطول','خط يمر بالقطبين'],a:0},
+{s:'s',q:'مناخ مصر في فصل الصيف يكون:',c:['حارًّا','باردًا جدًّا','ممطرًا طوال الوقت'],a:0}
+];
+var ORDER=['sc','m','a','e','s'];
+var i=0,scores={},locked=false,order=[];
+var fs=1.5;
+function big(d){fs=fs+d*0.25;if(fs<1.2){fs=1.2;}if(fs>2.6){fs=2.6;}document.getElementById('txt').style.fontSize=fs+'rem';}
+function hc(){document.body.classList.toggle('hc');}
+function pic(e){document.getElementById('pic').innerText=e;}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+function buzz(){try{if(navigator.vibrate){navigator.vibrate(60);}}catch(e){}}
+function say(t){buzz();try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';speechSynthesis.speak(u);}catch(e){}}
+function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t;}return a;}
+function showLast(){
+  try{
+    var r=JSON.parse(localStorage.getItem('suhba_diag')||'null');
+    if(r&&r.d){document.getElementById('last').innerText='آخر مرة: '+r.d+' — الأقوى: '+SN[r.best]+' — راجع: '+SN[r.weak];}
+  }catch(e){}
+}
+function start(){
+  for(var k=0;k<ORDER.length;k++){scores[ORDER[k]]=0;}
+  order=[];for(var q=0;q<QS.length;q++){order.push(q);}
+  i=0;
+  document.getElementById('sum').style.display='none';
+  document.getElementById('bStart').style.display='none';
+  document.getElementById('bHear').style.display='inline-block';
+  document.getElementById('ch').style.display='block';
+  pic('✏️');
+  ask();
+}
+function ask(){
+  locked=false;
+  var Q=QS[order[i]];
+  var opts=[];
+  for(var j=0;j<Q.c.length;j++){opts.push({t:Q.c[j],ok:j===Q.a});}
+  shuffle(opts);
+  document.getElementById('txt').innerText=Q.q;
+  document.getElementById('prog').innerText='السؤال '+ar(i+1)+' من '+ar(QS.length)+' — '+SN[Q.s];
+  var ch=document.getElementById('ch');ch.innerHTML='';
+  opts.forEach(function(o,idx){
+    var b=document.createElement('button');
+    b.className='btn choice';b.innerText=o.t;
+    b.onclick=function(){answer(b,o,Q);};
+    ch.appendChild(b);
+  });
+  window.scrollTo(0,0);
+  say(SN[Q.s]+'. '+Q.q);
+}
+function hear(){
+  var Q=QS[order[i]];
+  var t=Q.q+' الاختيارات: ';
+  var btns=document.querySelectorAll('#ch .choice');
+  for(var j=0;j<btns.length;j++){t+=btns[j].innerText+'. ';}
+  say(t);
+}
+function answer(btn,o,Q){
+  if(locked){return;}
+  locked=true;
+  var btns=document.querySelectorAll('#ch .choice');
+  for(var j=0;j<btns.length;j++){
+    btns[j].disabled=true;
+    if(btns[j].innerText===Q.c[Q.a]){btns[j].classList.add('ok');}
+  }
+  if(o.ok){
+    scores[Q.s]++;
+    pic('🌟');
+    say('صحيح! أحسنت.');
+  }else{
+    btn.classList.add('no');
+    pic('💪');
+    say('إجابة غير صحيحة. الإجابة الصحيحة هي: '+Q.c[Q.a]);
+  }
+  setTimeout(function(){
+    i++;
+    if(i<QS.length){ask();}else{finish();}
+  },2300);
+}
+function finish(){
+  document.getElementById('ch').style.display='none';
+  document.getElementById('ch').innerHTML='';
+  document.getElementById('prog').innerText='';
+  document.getElementById('bHear').style.display='none';
+  var best=ORDER[0],weak=ORDER[0];
+  for(var k=0;k<ORDER.length;k++){
+    if(scores[ORDER[k]]>scores[best]){best=ORDER[k];}
+    if(scores[ORDER[k]]<scores[weak]){weak=ORDER[k];}
+  }
+  var total=0;for(var k2=0;k2<ORDER.length;k2++){total+=scores[ORDER[k2]];}
+  var h='<div style="text-align:center;font-size:1.4rem;font-weight:bold">🏁 نتيجتك: '+ar(total)+' من '+ar(QS.length)+'</div><br>';
+  for(var k3=0;k3<ORDER.length;k3++){
+    var k4=ORDER[k3];
+    h+=SN[k4]+': '+ar(scores[k4])+' من ٣'+(k4===best?' ⭐':'')+(k4===weak&&scores[weak]<3?' 🔁':'')+'<br>';
+  }
+  h+='<br>أقوى مادة عندك: <b>'+SN[best]+'</b><br>';
+  var speakRes='انتهى الاختبار. نتيجتك '+total+' من '+QS.length+'. أقوى مادة عندك هي '+SN[best]+'. ';
+  if(scores[weak]<3){
+    h+='تحتاج تراجع: <b>'+SN[weak]+'</b><br><br>';
+    h+='<div style="text-align:center;font-weight:bold">📌 ابدأ من: <a class="reslink" href="'+LESSONS[weak][0][0]+'">'+SN[weak]+' - '+LESSONS[weak][0][1]+'</a></div>';
+    h+='<div style="text-align:center">ثم: <a class="reslink" href="'+LESSONS[weak][1][0]+'">'+SN[weak]+' - '+LESSONS[weak][1][1]+'</a></div>';
+    speakRes+='تحتاج أن تراجع مادة '+SN[weak]+'. ابدأ من '+LESSONS[weak][0][1]+'.';
+  }else{
+    h+='<br><div style="text-align:center;font-weight:bold">ممتاز! أجبت على كل الأسئلة صحيحة. راجع أي درس تحبه. 🎉</div>';
+    speakRes+='ممتاز! كل إجاباتك صحيحة.';
+  }
+  var box=document.getElementById('sum');
+  box.innerHTML=h;
+  box.style.display='block';
+  document.getElementById('txt').innerText='النتيجة';
+  pic(scores[weak]<3?'📌':'🏆');
+  var b=document.getElementById('bStart');
+  b.innerText='🔁 أعد الاختبار';
+  b.style.display='block';
+  try{
+    localStorage.setItem('suhba_diag',JSON.stringify({d:new Date().toLocaleDateString('ar-EG'),scores:scores,best:best,weak:weak}));
+  }catch(e){}
+  showLast();
+  window.scrollTo(0,0);
+  say(speakRes);
+}
+showLast();
+</script>
+</body>
+</html>
