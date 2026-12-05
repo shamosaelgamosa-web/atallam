@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>الدروس في بيئتها - الواقع المعزز</title>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1f3a;font-family:Arial,sans-serif;color:#fff}
+#cam{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none}
+canvas#gl{position:fixed;top:0;left:0;z-index:1}
+.lbl{position:fixed;z-index:2;transform:translate(-50%,-50%);background:rgba(11,31,58,.85);border:2px solid #ffd400;border-radius:14px;padding:4px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
+#top{position:fixed;top:0;left:0;right:0;z-index:3;padding:10px;text-align:center;background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,0));font-size:15px;display:none}
+#bubble{position:fixed;z-index:4;transform:translate(-50%,-100%);max-width:74%;background:#fff;color:#0b1f3a;border:3px solid #ffd400;border-radius:18px;padding:10px 14px;font-size:15px;line-height:1.6;display:none}
+#bubble:after{content:"";position:absolute;bottom:-14px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#ffd400}
+#card{position:fixed;left:0;right:0;bottom:0;z-index:3;background:rgba(11,31,58,.95);border-top:3px solid #ffd400;padding:12px 16px 16px;display:none}
+#card h2{margin:0 0 6px;font-size:19px;color:#ffd400}
+#card p{margin:0;font-size:15px;line-height:1.8}
+.btn{display:inline-block;margin:8px 5px 0;padding:11px 16px;border:3px solid #fff;border-radius:14px;background:#ffd400;color:#000;font-weight:bold;font-size:15px;cursor:pointer;font-family:inherit}
+#bar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:none;gap:8px;justify-content:center;padding:10px;flex-wrap:wrap}
+#menu{position:fixed;top:0;left:0;right:0;bottom:0;z-index:6;background:#0b1f3a;overflow:auto;padding:20px 16px 30px;text-align:center}
+#menu h1{font-size:1.4rem;margin:10px 0 4px}
+#menu p{font-size:.95rem;opacity:.85;margin:0 0 18px}
+.les{display:block;width:92%;max-width:430px;margin:10px auto;padding:16px;border:3px solid #fff;border-radius:18px;background:#12335c;color:#fff;font-size:1.1rem;font-weight:bold;font-family:inherit;cursor:pointer;text-align:center}
+.les:hover{background:#1c4a80}
+#fb{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(11,31,58,.97);padding:24px;text-align:center}
+#fb h2{font-size:1.3rem;margin:0 0 6px;color:#ffd400}
+#fb p{font-size:.95rem;opacity:.85;margin:0 0 14px}
+#stars{font-size:2.4rem;letter-spacing:6px;cursor:pointer;margin-bottom:14px;direction:ltr}
+#stars span{opacity:.3}
+#stars span.on{opacity:1}
+#fbtxt{width:90%;max-width:420px;height:90px;border-radius:14px;border:3px solid #ffd400;padding:10px;font-family:inherit;font-size:15px;resize:none;box-sizing:border-box}
+#voice,#vpick{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;background:#000;color:#ffff00;display:none;flex-direction:column;padding:16px;overflow:auto}
+#voice h2,#vpick h2{font-size:1.4rem;margin:0 0 12px;color:#ffff00;text-align:center}
+#vlist,#vplist{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.vbtn{width:100%;padding:18px;font-size:1.25rem;border:4px solid #ffff00;border-radius:16px;background:#000;color:#ffff00;font-family:inherit;font-weight:bold}
+.vbtn:active{background:#333}
+#book{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9;background:#0b1f3a;color:#fff;display:none;flex-direction:column;padding:18px;overflow:auto;text-align:center}
+#book h2{font-size:1.3rem;margin:0 0 14px;color:#ffd400}
+#btext{font-size:1.25rem;line-height:2;background:#12335c;border:3px solid #ffd400;border-radius:18px;padding:18px;min-height:120px;margin-bottom:16px}
+#book .btn{font-size:1.05rem}
+#msg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:7;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0b1f3a;font-size:17px;line-height:1.9}
+#qrscan{position:fixed;top:0;left:0;right:0;bottom:0;z-index:12;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+#qrscan h2{font-size:1.15rem;margin:0 0 10px;color:#ffd400}
+#qrwrap{position:relative;width:100%;max-width:520px}
+#qrvideo{width:100%;max-height:62vh;object-fit:cover;border:4px solid #ffd400;border-radius:18px;background:#000;display:block}
+#qrframe{position:absolute;top:50%;left:50%;width:58%;max-width:280px;aspect-ratio:1/1;transform:translate(-50%,-50%);border:4px dashed rgba(255,212,0,.9);border-radius:16px;pointer-events:none}
+#qrmsg{font-size:1rem;line-height:1.8;margin:14px 0 4px;color:#fff;min-height:3.4em}
+#qrscan .btn{margin-top:8px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<div id="top"></div>
+<div id="bubble"></div>
+<div id="card"><h2 id="ct"></h2><p id="cp"></p><button class="btn" id="again">🔊 اسمع تاني</button></div>
+<div id="bar">
+  <button class="btn" id="back">↩ رجوع</button>
+  <button class="btn" id="quizBtn">🎯 نشاط</button>
+  <button class="btn" id="voiceBar">🔊 صوتي</button>
+  <button class="btn" id="bookBar">📖 الكتاب</button>
+  <button class="btn" id="qrBar">📷 كود الدرس</button>
+  <button class="btn" id="micBar">🎤 أوامر</button>
+  <button class="btn" id="fbBtn">⭐ قيّم</button>
+  <button class="btn" id="menuBtn">📚 الدروس</button>
+  <button class="btn" id="close">✖ إغلاق</button>
+</div>
+<div id="msg"></div>
+<div id="qrscan">
+  <h2>📷 اقرأ كود الدرس</h2>
+  <div id="qrwrap"><video id="qrvideo" playsinline muted autoplay></video><div id="qrframe"></div></div>
+  <p id="qrmsg">وجّهي الكاميرا على الكود اللي في الكتاب</p>
+  <button class="btn" id="qrcancel" style="background:#888;color:#fff">✖ إغلاق</button>
+</div>
+<div id="book">
+  <h2 id="bt"></h2>
+  <div id="btext"></div>
+  <div>
+    <button class="btn" id="bplay">▶️ تشغيل</button>
+    <button class="btn" id="bpause">⏸️ إيقاف</button>
+    <button class="btn" id="bnext">⏭️ التالي</button>
+    <button class="btn" id="bspeed">🐇 السرعة</button>
+    <button class="btn" id="bclose" style="background:#888;color:#fff">✖ إغلاق</button>
+  </div>
+</div>
+<div id="vpick"><h2>اختار الدرس</h2><div id="vplist"></div><button class="btn" id="vpclose" style="background:#333;color:#ff0;border-color:#ff0">✖ إغلاق</button></div>
+<div id="voice"><h2 id="vt"></h2><div id="vlist"></div><button class="btn" id="vquiz" style="background:#ff0;color:#000">🎯 نشاط صوتي</button><button class="btn" id="vclose" style="background:#333;color:#ff0;border-color:#ff0">✖ إغلاق</button></div>
+<div id="fb">
+  <h2>قيّم التجربة</h2>
+  <p>إيه رأيك في الجولة؟</p>
+  <div id="stars"><span data-v="1">⭐</span><span data-v="2">⭐</span><span data-v="3">⭐</span><span data-v="4">⭐</span><span data-v="5">⭐</span></div>
+  <textarea id="fbtxt" placeholder="اكتب رأيك (اختياري)"></textarea>
+  <button class="btn" id="fbsend">إرسال</button>
+  <button class="btn" id="fbskip" style="background:#888;color:#fff">لاحقاً</button>
+</div>
+<div id="menu">
+  <h1>🌍 الدروس في بيئتها</h1>
+  <p>اختاري درس، وبعدين دوسي على الحاجة اللي قدامك</p>
+  <button class="les" id="voiceBtn" style="background:#000;border-color:#ffd400;color:#ffd400">🔊 الوضع الصوتي (للمكفوفين)</button>
+  <button class="les" id="bookBtn" style="background:#000;border-color:#ffd400;color:#ffd400">📖 الكتاب المسموع</button>
+  <button class="les" id="qrBtn" style="background:#000;border-color:#ffd400;color:#ffd400">📷 اقرأ كود الدرس (من الكتاب)</button>
+</div>
+<script>
+var LESSONS=[
+ {t:'🔬 علوم - الخلية', env:'plant', hint:'دوسي على الورقة تدخلي جوه الخلية', e:[
+  ['النواة','أنا النواة. أنا مركز الخلية، وجوايا المادة الوراثية اللي بتحدد صفات الكائن الحي.',0xffd400],
+  ['الميتوكوندريا','أنا الميتوكوندريا. أنا مصنع الطاقة، بطلع الطاقة اللي الخلية محتاجاها عشان تشتغل.',0xff8a3d],
+  ['الغشاء البلازمي','أنا الغشاء البلازمي. أنا الغلاف اللي بيحمي الخلية، وبتحكم في اللي بيدخل واللي بيخرج.',0x4dd0e1],
+  ['السيتوبلازم','أنا السيتوبلازم. أنا السائل اللي بتعوم فيه أجزاء الخلية، وبيحصل فيه معظم التفاعلات.',0x66bb6a],
+  ['البلاستيدات الخضراء','إحنا البلاستيدات الخضراء. إحنا اللي بنعمل الغذاء للنبات، وعلشاننا الورقة خضراء.',0x2e7d32]
+ ]},
+ {t:'🧍 علوم - خلايا جسم الإنسان', env:'body', hint:'دوسي على الجسم تشوفي الخلايا اللي جواه', e:[
+  ['خلايا الدم الحمراء','إحنا خلايا الدم الحمراء. بننقل الأكسجين لكل أجزاء الجسم، وشكلنا أقراص مدورة.',0xe53935],
+  ['الخلايا العصبية','إحنا الخلايا العصبية. بننقل الرسائل بين المخ وباقي الجسم في لمح البصر.',0xab47bc],
+  ['الخلايا العضلية','إحنا الخلايا العضلية. بنقبض وننبسط عشان نقدر نحرّك الجسم.',0xef6c00],
+  ['خلايا الجلد','إحنا خلايا الجلد. بنحمي الجسم من الجراثيم والشمس، وبنغطيه كله.',0xffcc80]
+ ]},
+ {t:'➗ رياضيات - الكسور', env:'cake', hint:'دوسي على الكيكة تقسّميها', e:[
+  ['البسط','أنا البسط. أنا الرقم اللي فوق، وبقولك كام جزء أخدت من الكل.',0x42a5f5],
+  ['المقام','أنا المقام. أنا الرقم اللي تحت، وبقولك الكل اتقسم لكام جزء متساوي.',0x26a69a],
+  ['النص','أنا النص. بظهر لما نقسم الحاجة نصين متساويين.',0xffd400],
+  ['الربع','أنا الربع. بظهر لما نقسم الحاجة أربع أجزاء متساوية.',0xef5350]
+ ]},
+ {t:'🔢 رياضيات - الأعداد الصحيحة', env:'steps', hint:'دوسي على السلم تطلعي الأعداد', e:[
+  ['العدد الموجب','أنا العدد الموجب. أنا أكبر من الصفر، وبتحرك يمين على خط الأعداد.',0x66bb6a],
+  ['العدد السالب','أنا العدد السالب. أنا أصغر من الصفر، وبتحرك شمال على خط الأعداد.',0xef5350],
+  ['الصفر','أنا الصفر. أنا لا موجب ولا سالب، وأنا نقطة البداية.',0xffd400],
+  ['القيمة المطلقة','أنا القيمة المطلقة. أنا بعد العدد عن الصفر، من غير ما أبص للإشارة.',0x7e57c2]
+ ]},
+ {t:'📖 عربي - أقسام الكلام', env:'sentence', hint:'دوسي على الجملة تفكّكيها', e:[
+  ['الاسم','أنا الاسم. بدل على إنسان أو مكان أو حاجة، زي: ولد، مدرسة، كتاب.',0x42a5f5],
+  ['الفعل','أنا الفعل. بدل على حاجة حصلت في وقت معين، زي: كتب، يكتب، اكتب.',0x66bb6a],
+  ['الحرف','أنا الحرف. مليش معنى لوحدي، لكن بربط بين الكلمات، زي: في، من، على.',0xffa726],
+  ['الجملة','إحنا الجملة. لما الاسم والفعل والحرف يترتبوا صح، بنبقى كلام ليه معنى.',0xffd400]
+ ]},
+ {t:'✍️ عربي - الجملة الاسمية والفعلية', env:'book', hint:'دوسي على الكتاب تفتحيه', e:[
+  ['المبتدأ','أنا المبتدأ. أنا الاسم اللي بنبدأ بيه الجملة الاسمية، زي: الطالب مجتهد.',0x42a5f5],
+  ['الخبر','أنا الخبر. أنا اللي بكمّل معنى المبتدأ وبقولك هو إيه.',0x66bb6a],
+  ['الفعل','أنا الفعل. ببدأ بيا الجملة الفعلية، زي: كتب الطالب الدرس.',0xffa726],
+  ['الفاعل','أنا الفاعل. أنا اللي عمل الفعل، وبكون مرفوع.',0xffd400]
+ ]},
+ {t:'👋 إنجليزي - التحية والتعارف', env:'person', hint:'دوسي على نور يسلّم عليك', e:[
+  ['Hello','I am Hello. I mean أهلاً. I am the first word you say to someone.',0x42a5f5],
+  ['Good morning','I am Good morning. I mean صباح الخير. You say me before noon.',0xffd400],
+  ['My name is','I am My name is. I mean اسمي. You use me to introduce yourself.',0x66bb6a],
+  ['Nice to meet you','I am Nice to meet you. I mean تشرفنا. You say me after a first hello.',0xab47bc]
+ ]},
+ {t:'🎨 إنجليزي - الألوان والأرقام', env:'room', hint:'دوسي على الأوضة تشوفي الألوان', e:[
+  ['Red','I am Red. I mean أحمر. I am the colour of fire and apples.',0xef5350],
+  ['Blue','I am Blue. I mean أزرق. I am the colour of the sky and the sea.',0x42a5f5],
+  ['Green','I am Green. I mean أخضر. I am the colour of leaves and grass.',0x66bb6a],
+  ['Numbers','We are Numbers. We are واحد، اتنين، تلاتة. We count everything around you.',0xffd400]
+ ]},
+ {t:'🧭 دراسات - الاتجاهات الجغرافية', env:'compass', hint:'دوسي على البوصلة تلفّي', e:[
+  ['الشمال','أنا الشمال. أنا فوق على الخريطة، وبتبصلي عشان أعرف الاتجاهات.',0x42a5f5],
+  ['الجنوب','أنا الجنوب. أنا تحت على الخريطة، وعكس الشمال تماماً.',0xef5350],
+  ['الشرق','أنا الشرق. أنا ناحية شروق الشمس، وبتعرفني من الشمس الصبح.',0xffa726],
+  ['الغرب','أنا الغرب. أنا ناحية غروب الشمس، وعكس الشرق.',0x7e57c2]
+ ]},
+ {t:'🌊 دراسات - نهر النيل', env:'map', hint:'دوسي على الخريطة تشوفي النيل', e:[
+  ['المنبع','أنا المنبع. أنا المكان اللي النيل بيبدأ منه، في هضبة الحبشة وبحيرة فيكتوريا.',0x42a5f5],
+  ['المصب','أنا المصب. أنا المكان اللي النيل بيصب فيه، وهو البحر المتوسط.',0x26a69a],
+  ['الروافد','إحنا الروافد. إحنا الأنهار اللي بتصب في النيل، زي النيل الأزرق والنيل الأبيض.',0x66bb6a],
+  ['الدلتا','أنا الدلتا. أنا الجزء اللي النيل بيتفرع فيه قبل ما يوصل للبحر.',0xffd400]
+ ]}
+];
+
+var video=document.getElementById('cam');
+var msg=document.getElementById('msg');
+var card=document.getElementById('card');
+var ct=document.getElementById('ct');
+var cp=document.getElementById('cp');
+var bubble=document.getElementById('bubble');
+var topBar=document.getElementById('top');
+var bar=document.getElementById('bar');
+var menu=document.getElementById('menu');
+var talking=false;
+
+var lastSpoken='';
+function say(t){
+  lastSpoken=t;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang='ar-EG';
+    u.rate=0.95;
+    u.onstart=function(){talking=true;};
+    u.onend=function(){talking=false;};
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+var scene=new THREE.Scene();
+var cam3=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,100);
+var ren=new THREE.WebGLRenderer({alpha:true,antialias:true});
+ren.setPixelRatio(Math.min(window.devicePixelRatio,2));
+ren.setSize(window.innerWidth,window.innerHeight);
+ren.domElement.id='gl';
+document.body.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.95));
+var dl=new THREE.DirectionalLight(0xffffff,0.75);
+dl.position.set(2,3,2);
+scene.add(dl);
+var group=new THREE.Group();
+scene.add(group);
+var items=[];
+var focused=-1;
+var mode='env';
+var curLesson=0;
+var hintLabel=null;
+var visited={};
+var fbShown=false;
+var fbStars=0;
+
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:0.1});}
+
+function makeShape(k,r,c){
+  var g;
+  if(k===0){g=new THREE.SphereGeometry(r,32,24);}
+  else if(k===1){g=new THREE.TorusKnotGeometry(r*0.6,r*0.2,64,10);}
+  else if(k===2){g=new THREE.BoxGeometry(r*1.4,r*1.4,r*1.4);}
+  else if(k===3){g=new THREE.CylinderGeometry(r*0.8,r*0.8,r*1.5,28);}
+  else{g=new THREE.ConeGeometry(r*0.95,r*1.6,28);}
+  return new THREE.Mesh(g,mat(c));
+}
+
+function addFace(m,r){
+  var f=new THREE.Group();
+  var white=new THREE.MeshBasicMaterial({color:0xffffff});
+  var black=new THREE.MeshBasicMaterial({color:0x111111});
+  var eg=new THREE.SphereGeometry(r*0.22,16,12);
+  var e1=new THREE.Mesh(eg,white);
+  e1.position.set(-r*0.34,r*0.26,r*0.72);
+  f.add(e1);
+  var e2=new THREE.Mesh(eg,white);
+  e2.position.set(r*0.34,r*0.26,r*0.72);
+  f.add(e2);
+  var pg=new THREE.SphereGeometry(r*0.1,12,8);
+  var p1=new THREE.Mesh(pg,black);
+  p1.position.set(-r*0.34,r*0.26,r*0.86);
+  f.add(p1);
+  var p2=new THREE.Mesh(pg,black);
+  p2.position.set(r*0.34,r*0.26,r*0.86);
+  f.add(p2);
+  var mo=new THREE.Mesh(new THREE.SphereGeometry(r*0.3,18,14),new THREE.MeshBasicMaterial({color:0x7b1029}));
+  mo.position.set(0,-r*0.28,r*0.74);
+  mo.scale.set(1,0.3,0.5);
+  f.add(mo);
+  m.add(f);
+  return mo;
+}
+
+function clearGroup(){
+  var i;
+  for(i=0;i<items.length;i++){
+    if(items[i].label.parentNode){items[i].label.parentNode.removeChild(items[i].label);}
+  }
+  while(group.children.length>0){group.remove(group.children[0]);}
+  items=[];
+  focused=-1;
+  visited={};
+  fbShown=false;
+  talking=false;
+  bubble.style.display='none';
+  card.style.display='none';
+  hintLabel=null;
+}
+
+function makePlant(){
+  var g=new THREE.Group();
+  var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.3,0.45,24),mat(0x8d5524));
+  pot.position.set(0,-1.05,0);
+  g.add(pot);
+  var stem=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,1.6,16),mat(0x33691e));
+  stem.position.set(0,-0.1,0);
+  g.add(stem);
+  var i;
+  for(i=0;i<5;i++){
+    var leaf=new THREE.Mesh(new THREE.SphereGeometry(0.34,24,18),mat(i===2?0x43a047:0x2e7d32));
+    leaf.scale.set(1.35,0.22,0.75);
+    var ang=(i*72)*Math.PI/180;
+    leaf.position.set(Math.cos(ang)*0.42,0.55-i*0.28,Math.sin(ang)*0.3);
+    leaf.rotation.z=Math.cos(ang)*0.5;
+    leaf.rotation.y=ang;
+    g.add(leaf);
+  }
+  return g;
+}
+
+function makeBody(){
+  var g=new THREE.Group();
+  var skin=0xf5c6a5;
+  var head=new THREE.Mesh(new THREE.SphereGeometry(0.3,28,22),mat(skin));
+  head.position.set(0,0.85,0);
+  g.add(head);
+  var torso=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.34,0.95,24),mat(0x42a5f5));
+  torso.position.set(0,0.12,0);
+  g.add(torso);
+  var armL=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.8,16),mat(skin));
+  armL.position.set(-0.42,0.2,0);
+  armL.rotation.z=0.22;
+  g.add(armL);
+  var armR=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.8,16),mat(skin));
+  armR.position.set(0.42,0.2,0);
+  armR.rotation.z=-0.22;
+  g.add(armR);
+  var legL=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.85,16),mat(0x37474f));
+  legL.position.set(-0.16,-0.75,0);
+  g.add(legL);
+  var legR=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.85,16),mat(0x37474f));
+  legR.position.set(0.16,-0.75,0);
+  g.add(legR);
+  return g;
+}
+
+function makeCake(){
+  var g=new THREE.Group();
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,0.35,32),mat(0xf8bbd0));
+  base.position.set(0,-0.5,0);
+  g.add(base);
+  var top=new THREE.Mesh(new THREE.CylinderGeometry(0.78,0.78,0.12,32),mat(0xec407a));
+  top.position.set(0,-0.3,0);
+  g.add(top);
+  var cand=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.35,12),mat(0xfff59d));
+  cand.position.set(0,0.0,0);
+  g.add(cand);
+  var fl=new THREE.Mesh(new THREE.SphereGeometry(0.08,12,10),mat(0xff9800));
+  fl.position.set(0,0.22,0);
+  g.add(fl);
+  return g;
+}
+
+function makeSteps(){
+  var g=new THREE.Group();
+  var i;
+  for(i=0;i<5;i++){
+    var c=0x42a5f5;
+    if(i===2){c=0xffd400;}
+    if(i>2){c=0xef5350;}
+    var b=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.16,0.62),mat(c));
+    b.position.set(-1.0+i*0.5,-0.6+i*0.16,0);
+    g.add(b);
+  }
+  return g;
+}
+
+function makeSentence(){
+  var g=new THREE.Group();
+  var cs=[0x42a5f5,0x66bb6a,0xffa726];
+  var i;
+  for(i=0;i<3;i++){
+    var b=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.42,0.16),mat(cs[i]));
+    b.position.set(-0.72+i*0.72,Math.sin(i)*0.12,0);
+    b.rotation.z=(i-1)*0.12;
+    g.add(b);
+  }
+  return g;
+}
+
+function makeBook(){
+  var g=new THREE.Group();
+  var p1=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.07,0.95),mat(0xffffff));
+  p1.position.set(-0.37,0,0);
+  p1.rotation.z=0.13;
+  g.add(p1);
+  var p2=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.07,0.95),mat(0xf5f5f5));
+  p2.position.set(0.37,0,0);
+  p2.rotation.z=-0.13;
+  g.add(p2);
+  return g;
+}
+
+function makeRoom(){
+  var g=new THREE.Group();
+  var table=new THREE.Mesh(new THREE.BoxGeometry(1.25,0.09,0.8),mat(0x8d6e63));
+  table.position.set(0,-0.35,0);
+  g.add(table);
+  var l1=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.5,10),mat(0x6d4c41));
+  l1.position.set(-0.5,-0.64,0.3);
+  g.add(l1);
+  var l2=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.5,10),mat(0x6d4c41));
+  l2.position.set(0.5,-0.64,0.3);
+  g.add(l2);
+  var chair=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5),mat(0x42a5f5));
+  chair.position.set(0.98,-0.52,0);
+  g.add(chair);
+  var lamp=new THREE.Mesh(new THREE.ConeGeometry(0.26,0.32,20),mat(0xffd400));
+  lamp.position.set(-0.6,0.08,0);
+  g.add(lamp);
+  return g;
+}
+
+function makeCompass(){
+  var g=new THREE.Group();
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.75,0.08,16,40),mat(0xffd400));
+  ring.rotation.x=Math.PI/2;
+  g.add(ring);
+  var nd=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.7,16),mat(0xef5350));
+  nd.rotation.x=Math.PI/2;
+  nd.position.set(0,0,0.35);
+  g.add(nd);
+  var sd=new THREE.Mesh(new THREE.ConeGeometry(0.12,0.7,16),mat(0xffffff));
+  sd.rotation.x=-Math.PI/2;
+  sd.position.set(0,0,-0.35);
+  g.add(sd);
+  return g;
+}
+
+function makeMap(){
+  var g=new THREE.Group();
+  var land=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.07,1.1),mat(0xe0c068));
+  g.add(land);
+  var river=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.05,12,32,Math.PI),mat(0x42a5f5));
+  river.rotation.x=-Math.PI/2;
+  river.position.set(0,0.07,0);
+  g.add(river);
+  return g;
+}
+
+function buildEnv(kind){
+  var g;
+  if(kind==='plant'){g=makePlant();}
+  else if(kind==='cake'){g=makeCake();}
+  else if(kind==='steps'){g=makeSteps();}
+  else if(kind==='sentence'){g=makeSentence();}
+  else if(kind==='book'){g=makeBook();}
+  else if(kind==='room'){g=makeRoom();}
+  else if(kind==='compass'){g=makeCompass();}
+  else if(kind==='map'){g=makeMap();}
+  else{g=makeBody();}
+  g.position.set(0,-0.15,-3.0);
+  g.userData.enter=true;
+  group.add(g);
+  mode='env';
+  var lab=document.createElement('div');
+  lab.className='lbl';
+  lab.textContent=LESSONS[curLesson].hint;
+  document.body.appendChild(lab);
+  hintLabel=lab;
+  items.push({mesh:g,ex:null,label:lab,mo:null,home:g.position.clone(),target:g.position.clone(),envObj:true});
+}
+
+function buildInside(){
+  var L=LESSONS[curLesson];
+  var n=L.e.length;
+  var i;
+  for(i=0;i<n;i++){
+    var d=L.e[i];
+    var r=0.4;
+    var m=makeShape(i%5,r,d[2]);
+    var span=3.3;
+    var x=-span/2+(span*(i+0.5)/n);
+    var y=(i%2===0)?0.32:-0.4;
+    var z=-3.1-(i%3)*0.28;
+    m.position.set(x,y,z);
+    m.userData.idx=i;
+    group.add(m);
+    var mo=addFace(m,r);
+    var lab=document.createElement('div');
+    lab.className='lbl';
+    lab.textContent=d[0];
+    document.body.appendChild(lab);
+    items.push({mesh:m,ex:d,label:lab,mo:mo,home:new THREE.Vector3(x,y,z),target:new THREE.Vector3(x,y,z),envObj:false});
+  }
+  mode='inside';
+}
+
+function loadLesson(k){
+  clearGroup();
+  curLesson=k;
+  var L=LESSONS[k];
+  topBar.textContent=L.t;
+  topBar.style.display='block';
+  bar.style.display='flex';
+  menu.style.display='none';
+  video.style.display='block';
+  if(L.env){
+    buildEnv(L.env);
+    say('أهلا بيك. '+L.hint);
+  }else{
+    buildInside();
+    say('أهلا بيك في '+L.t.replace(/^[^\s]+\s/,'')+'. دوسي على أي حاجة تحكيلك عن نفسها.');
+  }
+}
+
+function enterInside(){
+  clearGroup();
+  buildInside();
+  say('إحنا جوه دلوقتي. دوسي على أي جزء يحكيلك عن نفسه.');
+}
+
+function focus(k){
+  focused=k;
+  var j;
+  for(j=0;j<items.length;j++){
+    var it=items[j];
+    if(j===k){it.target.set(0,-0.1,-1.9);}
+    else{it.target.copy(it.home);}
+  }
+  var e=items[k].ex;
+  ct.textContent=e[0];
+  cp.textContent=e[1];
+  card.style.display='block';
+  bubble.textContent=e[1];
+  bubble.style.display='block';
+  say(e[1]);
+  visited[k]=true;
+  var all=true;
+  var q;
+  for(q=0;q<items.length;q++){
+    if(items[q].envObj!==true){
+      if(visited[q]!==true){all=false;}
+    }
+  }
+  if(all){
+    if(fbShown===false){
+      fbShown=true;
+      setTimeout(function(){openFb();},1600);
+    }
+  }
+}
+
+function unfocus(){
+  focused=-1;
+  var j;
+  for(j=0;j<items.length;j++){items[j].target.copy(items[j].home);}
+  card.style.display='none';
+  bubble.style.display='none';
+  talking=false;
+  try{window.speechSynthesis.cancel();}catch(e){}
+}
+
+document.getElementById('again').onclick=function(){
+  if(focused>=0){say(items[focused].ex[1]);}
+};
+document.getElementById('back').onclick=function(){
+  if(mode==='inside'&&LESSONS[curLesson].env){
+    clearGroup();
+    buildEnv(LESSONS[curLesson].env);
+    say(LESSONS[curLesson].hint);
+    return;
+  }
+  unfocus();
+};
+document.getElementById('menuBtn').onclick=function(){
+  unfocus();
+  clearGroup();
+  try{video.srcObject.getTracks().forEach(function(t){t.stop();});}catch(e){}
+  video.style.display='none';
+  bar.style.display='none';
+  topBar.style.display='none';
+  menu.style.display='block';
+};
+document.getElementById('close').onclick=function(){
+  window.location.href='subjects.html';
+};
+
+var ray=new THREE.Raycaster();
+var pt=new THREE.Vector2();
+function pick(x,y){
+  pt.x=(x/window.innerWidth)*2-1;
+  pt.y=-(y/window.innerHeight)*2+1;
+  ray.setFromCamera(pt,cam3);
+  var hits=ray.intersectObjects(group.children,true);
+  if(hits.length===0){return;}
+  var o=hits[0].object;
+  var idx=null;
+  var enter=false;
+  var guard=0;
+  while(o!==null){
+    if(o.userData.enter===true){enter=true;break;}
+    if(o.userData.idx!==undefined){idx=o.userData.idx;break;}
+    o=o.parent;
+    guard=guard+1;
+    if(guard>12){break;}
+  }
+  if(quizOn){
+    if(idx!==null){answer(idx);}
+    return;
+  }
+  if(enter){enterInside();return;}
+  if(idx!==null){focus(idx);}
+}
+
+var dragging=false;
+var lastX=0;
+var moved=0;
+var yaw=0;
+var pitch=0;
+ren.domElement.addEventListener('pointerdown',function(ev){
+  dragging=true;
+  lastX=ev.clientX;
+  moved=0;
+});
+ren.domElement.addEventListener('pointermove',function(ev){
+  if(dragging){
+    moved=moved+Math.abs(ev.clientX-lastX);
+    yaw=yaw+(ev.clientX-lastX)*0.004;
+    lastX=ev.clientX;
+  }
+});
+ren.domElement.addEventListener('pointerup',function(ev){
+  dragging=false;
+  if(moved<12){pick(ev.clientX,ev.clientY);}
+});
+
+window.addEventListener('deviceorientation',function(ev){
+  if(ev.gamma!==null){yaw=-(ev.gamma*Math.PI/180)*0.5;}
+  if(ev.beta!==null){pitch=(ev.beta-90)*Math.PI/180*0.22;}
+});
+
+var v3=new THREE.Vector3();
+function project(v){
+  v3.copy(v);
+  v3.project(cam3);
+  return {x:(v3.x*0.5+0.5)*window.innerWidth,y:(-v3.y*0.5+0.5)*window.innerHeight,z:v3.z};
+}
+
+var t=0;
+function loop(){
+  requestAnimationFrame(loop);
+  t=t+0.012;
+  var j;
+  for(j=0;j<items.length;j++){
+    var it=items[j];
+    it.mesh.position.lerp(it.target,0.12);
+    if(it.envObj){
+      it.mesh.rotation.y=Math.sin(t*0.5)*0.35;
+    }else{
+      if(j===focused){
+        it.mesh.rotation.y=it.mesh.rotation.y*0.85;
+        it.mesh.rotation.x=it.mesh.rotation.x*0.85;
+      }else{
+        it.mesh.rotation.y=t*0.6+j;
+        it.mesh.rotation.x=Math.sin(t+j)*0.25;
+      }
+    }
+    if(it.mo){
+      if(j===focused){
+        if(talking){it.mo.scale.y=0.3+Math.abs(Math.sin(t*16))*1.5;}
+        else{it.mo.scale.y=0.3;}
+      }else{
+        it.mo.scale.y=0.3;
+      }
+    }
+    var pr=project(it.mesh.position);
+    if(pr.z<1){
+      if(quizOn){it.label.style.display='none';}
+      else if(it.envObj){it.label.style.display='block';}
+      else{it.label.style.display=(j===focused)?'none':'block';}
+      it.label.style.left=pr.x+'px';
+      it.label.style.top=(pr.y-70)+'px';
+    }else{
+      it.label.style.display='none';
+    }
+  }
+  if(focused>=0){
+    var pb=project(items[focused].mesh.position);
+    bubble.style.left=pb.x+'px';
+    bubble.style.top=(pb.y-80)+'px';
+  }
+  cam3.rotation.y=-yaw;
+  cam3.rotation.x=pitch;
+  ren.render(scene,cam3);
+}
+
+window.addEventListener('resize',function(){
+  cam3.aspect=window.innerWidth/window.innerHeight;
+  cam3.updateProjectionMatrix();
+  ren.setSize(window.innerWidth,window.innerHeight);
+});
+
+function showMsg(txt){
+  msg.textContent=txt;
+  msg.style.display='flex';
+}
+
+function startCam(k){
+  var md=navigator.mediaDevices;
+  if(md===undefined){
+    showMsg('الكاميرا مش متاحة. افتحي الصفحة على الموبايل بمتصفح حديث.');
+    return;
+  }
+  md.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(function(stream){
+    video.srcObject=stream;
+    var p=video.play();
+    if(p!==undefined){p.then(function(){}).catch(function(){});}
+    msg.style.display='none';
+    loadLesson(k);
+    loop();
+  }).catch(function(){
+    showMsg('مش قادر أفتح الكاميرا. لازم تسمحي للمتصفح بالكاميرا، وتفتحي الموقع بـ https.');
+  });
+}
+
+function begin(k){
+  var live=false;
+  try{
+    if(video.srcObject!==null){
+      var tr=video.srcObject.getTracks();
+      if(tr.length>0){live=tr[0].readyState==='live';}
+    }
+  }catch(e){live=false;}
+  if(live){loadLesson(k);return;}
+  startCam(k);
+}
+
+var quizOn=false;
+var quizTarget=-1;
+var quizRound=0;
+var quizScore=0;
+
+function beep(f,d){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){return;}
+    if(!window._ac){window._ac=new AC();}
+    var ac=window._ac;
+    var o=ac.createOscillator();
+    var g=ac.createGain();
+    o.frequency.value=f;
+    o.connect(g);
+    g.connect(ac.destination);
+    g.gain.value=0.12;
+    o.start();
+    o.stop(ac.currentTime+d);
+  }catch(e){}
+}
+
+function breakItem(k){
+  try{
+    var it=items[k];
+    if(it.mesh.material){
+      it.mesh.material.color.setHex(0x555555);
+      it.mesh.material.emissiveIntensity=0;
+    }
+    if(it.mo){it.mo.scale.y=0.15;}
+  }catch(e){}
+}
+
+function fixItem(k){
+  try{
+    var it=items[k];
+    if(it.mesh.material){
+      it.mesh.material.color.setHex(it.ex[2]);
+      it.mesh.material.emissiveIntensity=0.18;
+    }
+    if(it.mo){it.mo.scale.y=0.3;}
+  }catch(e){}
+}
+
+function startQuiz(){
+  quizOn=true;
+  quizRound=0;
+  quizScore=0;
+  focused=-1;
+  card.style.display='none';
+  var j;
+  for(j=0;j<items.length;j++){
+    items[j].target.copy(items[j].home);
+    if(items[j].envObj!==true){fixItem(j);}
+  }
+  bubble.style.left='50%';
+  bubble.style.top='62%';
+  bubble.textContent='استعد...';
+  bubble.style.display='block';
+  say('نشاط. هقولك وصف جزء، وإنت تدوس عليه.');
+  setTimeout(nextRound,2400);
+}
+
+function nextRound(){
+  if(quizRound>=3){endQuiz();return;}
+  quizRound=quizRound+1;
+  var n=items.length;
+  var k=Math.floor(Math.random()*n);
+  var guard=0;
+  while(items[k].envObj===true){
+    k=Math.floor(Math.random()*n);
+    guard=guard+1;
+    if(guard>40){break;}
+  }
+  quizTarget=k;
+  breakItem(k);
+  var d=items[k].ex;
+  topBar.textContent='🎯 نشاط '+quizRound+' من 3';
+  bubble.textContent=d[0]+' تعب — دوس عليه';
+  bubble.style.display='block';
+  say(d[0]+' تعب. دوس عليه ترجّعه.');
+}
+
+function answer(k){
+  if(quizTarget<0){return;}
+  if(k===quizTarget){
+    quizScore=quizScore+1;
+    beep(1000,0.18);
+    fixItem(k);
+    bubble.textContent='أحسنت! ⭐';
+    quizTarget=-1;
+    say('أحسنت!');
+    setTimeout(nextRound,1600);
+  }else{
+    beep(200,0.25);
+    say('مش هو، جرب تاني');
+  }
+}
+
+function endQuiz(){
+  quizOn=false;
+  quizTarget=-1;
+  var z;
+  for(z=0;z<items.length;z++){
+    if(items[z].envObj!==true){fixItem(z);}
+  }
+  topBar.textContent='🎯 نتيجتك: '+quizScore+' من 3';
+  bubble.style.display='none';
+  card.style.display='block';
+  ct.textContent='نتيجتك: '+quizScore+' من 3';
+  cp.textContent=(quizScore===3)?'ممتاز! عرفت كل حاجة.':'حلو! اسمعهم كلهم وجرب تاني.';
+  say('خلصت النشاط. نتيجتك '+quizScore+' من 3.');
+  try{
+    var arr=JSON.parse(localStorage.getItem('ar_quiz')||'[]');
+    arr.push({lesson:LESSONS[curLesson].t,score:quizScore,at:new Date().toISOString()});
+    localStorage.setItem('ar_quiz',JSON.stringify(arr));
+  }catch(e){}
+  setTimeout(function(){openFb();},2800);
+}
+
+document.getElementById('quizBtn').onclick=function(){
+  if(mode==='inside'){startQuiz();}
+  else{say('ادخلي الأول جوه البيئة، وبعدين اعملي النشاط.');}
+};
+
+var voiceEl=document.getElementById('voice');
+var vpickEl=document.getElementById('vpick');
+var vqOn=false;
+var vqTarget=-1;
+var vqRound=0;
+var vqScore=0;
+
+function openVoice(k){
+  curLesson=k;
+  vqOn=false;
+  vpickEl.style.display='none';
+  voiceEl.style.display='flex';
+  var L=LESSONS[k];
+  document.getElementById('vt').textContent=L.t;
+  var box=document.getElementById('vlist');
+  box.innerHTML='';
+  var i;
+  for(i=0;i<L.e.length;i++){
+    var b=document.createElement('button');
+    b.className='vbtn';
+    b.textContent=L.e[i][0];
+    b.setAttribute('data-i',String(i));
+    b.onclick=function(ev){
+      var idx=parseInt(ev.currentTarget.getAttribute('data-i'),10);
+      if(vqOn){
+        if(idx===vqTarget){
+          vqScore=vqScore+1;
+          vqTarget=-1;
+          beep(1000,0.18);
+          say('صح');
+          setTimeout(voiceRound,1200);
+        }else{
+          beep(200,0.25);
+          say('مش هو، جرب تاني');
+        }
+        return;
+      }
+      say(L.e[idx][1]);
+    };
+    box.appendChild(b);
+  }
+  say('وضع صوتي. '+L.t+'. عندك '+L.e.length+' أجزاء. دوس على أي واحد يوصفهولك.');
+}
+
+function voiceRound(){
+  var L=LESSONS[curLesson];
+  if(vqRound>=3){
+    vqOn=false;
+    say('خلصت النشاط. نتيجتك '+vqScore+' من 3.');
+    return;
+  }
+  vqRound=vqRound+1;
+  vqTarget=Math.floor(Math.random()*L.e.length);
+  say('دوس على: '+L.e[vqTarget][0]);
+}
+
+document.getElementById('vquiz').onclick=function(){
+  vqOn=true;
+  vqRound=0;
+  vqScore=0;
+  say('نشاط صوتي. هقولك اسم الجزء، وإنت تدوس عليه.');
+  setTimeout(voiceRound,2400);
+};
+document.getElementById('vclose').onclick=function(){
+  vqOn=false;
+  voiceEl.style.display='none';
+  try{window.speechSynthesis.cancel();}catch(e){}
+};
+document.getElementById('voiceBtn').onclick=function(){
+  vpickEl.style.display='flex';
+  say('اختار الدرس.');
+};
+document.getElementById('vpclose').onclick=function(){
+  vpickEl.style.display='none';
+};
+document.getElementById('voiceBar').onclick=function(){
+  openVoice(curLesson);
+};
+
+var bookEl=document.getElementById('book');
+var bookLines=[];
+var bookIdx=0;
+var bookOn=false;
+var bookRate=0.95;
+
+function buildBook(k){
+  var L=LESSONS[k];
+  bookLines=[];
+  bookLines.push(L.t.replace(/^[^\s]+\s/,''));
+  var i;
+  for(i=0;i<L.e.length;i++){
+    bookLines.push('الجزء '+(i+1)+': '+L.e[i][0]);
+    bookLines.push(L.e[i][1]);
+  }
+  var saved=0;
+  try{saved=parseInt(localStorage.getItem('book_'+k)||'0',10);}catch(e){saved=0;}
+  if(isNaN(saved)){saved=0;}
+  if(saved>=bookLines.length){saved=0;}
+  bookIdx=saved;
+}
+
+function renderBook(){
+  var t='';
+  if(bookIdx<bookLines.length){t=bookLines[bookIdx];}
+  document.getElementById('btext').textContent=t;
+}
+
+function bookSpeak(){
+  if(bookIdx>=bookLines.length){
+    bookOn=false;
+    say('خلص الدرس.');
+    return;
+  }
+  renderBook();
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(bookLines[bookIdx]);
+    u.lang='ar-EG';
+    u.rate=bookRate;
+    u.onend=function(){
+      if(bookOn){
+        bookIdx=bookIdx+1;
+        try{localStorage.setItem('book_'+curLesson,String(bookIdx));}catch(e){}
+        bookSpeak();
+      }
+    };
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function openBook(k){
+  curLesson=k;
+  buildBook(k);
+  document.getElementById('bt').textContent=LESSONS[k].t;
+  bookEl.style.display='flex';
+  renderBook();
+  say('الكتاب المسموع. '+LESSONS[k].t+'. دوس تشغيل.');
+}
+
+document.getElementById('bplay').onclick=function(){bookOn=true;bookSpeak();};
+document.getElementById('bpause').onclick=function(){
+  bookOn=false;
+  try{window.speechSynthesis.cancel();}catch(e){}
+};
+document.getElementById('bnext').onclick=function(){
+  bookIdx=bookIdx+1;
+  try{localStorage.setItem('book_'+curLesson,String(bookIdx));}catch(e){}
+  if(bookOn){bookSpeak();}else{renderBook();}
+};
+document.getElementById('bspeed').onclick=function(){
+  if(bookRate<1.0){bookRate=1.0;}
+  else if(bookRate<1.2){bookRate=1.2;}
+  else{bookRate=0.8;}
+  say('السرعة بقت '+bookRate);
+};
+document.getElementById('bclose').onclick=function(){
+  bookOn=false;
+  try{window.speechSynthesis.cancel();}catch(e){}
+  bookEl.style.display='none';
+};
+document.getElementById('bookBar').onclick=function(){openBook(curLesson);};
+document.getElementById('bookBtn').onclick=function(){openBook(0);};
+
+var rec=null;
+var recOn=false;
+function handleCmd(t){
+  var q=t.toLowerCase();
+  var i;
+  if(q.indexOf('كرر')>-1){say(lastSpoken);return;}
+  if(q.indexOf('التالي')>-1){
+    if(bookEl.style.display==='flex'){
+      bookIdx=bookIdx+1;
+      if(bookOn){bookSpeak();}else{renderBook();}
+      return;
+    }
+    if(quizOn){nextRound();return;}
+    say('مفيش حاجة تالية');return;
+  }
+  if(q.indexOf('النشاط')>-1){
+    if(mode==='inside'){startQuiz();}else{say('ادخل جوه البيئة الأول');}
+    return;
+  }
+  if(q.indexOf('الكتاب')>-1||q.indexOf('اقرا')>-1||q.indexOf('اقرأ')>-1){
+    openBook(curLesson);return;
+  }
+  if(q.indexOf('رجوع')>-1){
+    document.getElementById('back').onclick();return;
+  }
+  if(q.indexOf('الدروس')>-1||q.indexOf('القائمة')>-1){
+    document.getElementById('menuBtn').onclick();return;
+  }
+  for(i=0;i<LESSONS.length;i++){
+    var name=LESSONS[i].t.replace(/^[^\s]+\s/,'');
+    var parts=name.split(' - ');
+    var last=parts[parts.length-1];
+    if(q.indexOf(last)>-1){begin(i);return;}
+    if(q.indexOf(parts[0])>-1){
+      var nxt=i+1;
+      if(nxt<LESSONS.length){
+        var nm=LESSONS[nxt].t.replace(/^[^\s]+\s/,'').split(' - ');
+        if(nm[0]===parts[0]){begin(nxt);return;}
+      }
+      begin(i);return;
+    }
+  }
+  say('مش فاهم الأمر. قول: الدروس، أو اسم الدرس، أو كرر، أو رجوع.');
+}
+
+function startRec(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){say('المتصفح ده مش بيدعم الأوامر الصوتية. استخدم الأزرار.');return;}
+  if(recOn){
+    recOn=false;
+    try{rec.stop();}catch(e){}
+    say('قفلت الأوامر الصوتية.');
+    return;
+  }
+  try{
+    rec=new SR();
+    rec.lang='ar-EG';
+    rec.continuous=true;
+    rec.interimResults=false;
+    rec.onresult=function(ev){
+      var t=ev.results[ev.results.length-1][0].transcript;
+      handleCmd(t);
+    };
+    rec.onend=function(){
+      if(recOn){try{rec.start();}catch(e){}}
+    };
+    rec.onerror=function(){};
+    recOn=true;
+    rec.start();
+    say('أنا سامعك. قول الأمر.');
+  }catch(e){
+    say('مش قادر أشغل المايك.');
+  }
+}
+document.getElementById('micBar').onclick=function(){startRec();};
+
+var fbEl=document.getElementById('fb');
+var starsEl=document.getElementById('stars');
+function paintStars(n){
+  fbStars=n;
+  var sp=starsEl.getElementsByTagName('span');
+  var q;
+  for(q=0;q<sp.length;q++){
+    if(q<n){sp[q].className='on';}
+    else{sp[q].className='';}
+  }
+}
+starsEl.onclick=function(ev){
+  var v=ev.target.getAttribute('data-v');
+  if(v!==null){paintStars(parseInt(v,10));}
+};
+function openFb(){
+  paintStars(0);
+  document.getElementById('fbtxt').value='';
+  fbEl.style.display='flex';
+  say('قيّم التجربة. إيه رأيك؟');
+}
+document.getElementById('fbBtn').onclick=function(){openFb();};
+document.getElementById('fbskip').onclick=function(){
+  fbEl.style.display='none';
+  try{window.speechSynthesis.cancel();}catch(e){}
+};
+document.getElementById('fbsend').onclick=function(){
+  if(fbStars===0){say('اختاري عدد النجوم الأول');return;}
+  var arr=[];
+  try{arr=JSON.parse(localStorage.getItem('ar_fb')||'[]');}catch(e){arr=[];}
+  arr.push({lesson:LESSONS[curLesson].t,stars:fbStars,text:document.getElementById('fbtxt').value,at:new Date().toISOString()});
+  try{localStorage.setItem('ar_fb',JSON.stringify(arr));}catch(e){}
+  fbEl.style.display='none';
+  say('شكرا جدا! رأيك وصل.');
+  bubble.textContent='شكرا! ⭐ '+fbStars;
+  bubble.style.display='block';
+  setTimeout(function(){bubble.style.display='none';},2500);
+};
+
+var vpl=document.getElementById('vplist');
+var i;
+for(i=0;i<LESSONS.length;i++){
+  var b=document.createElement('button');
+  b.className='les';
+  b.textContent=LESSONS[i].t;
+  b.setAttribute('data-k',String(i));
+  b.onclick=function(ev){
+    var k=parseInt(ev.currentTarget.getAttribute('data-k'),10);
+    begin(k);
+  };
+  menu.appendChild(b);
+  var vb=document.createElement('button');
+  vb.className='vbtn';
+  vb.textContent=LESSONS[i].t;
+  vb.setAttribute('data-vk',String(i));
+  vb.onclick=function(ev){
+    var k=parseInt(ev.currentTarget.getAttribute('data-vk'),10);
+    openVoice(k);
+  };
+  vpl.appendChild(vb);
+}
+
+/* QR_LESSON: قراءة كود الدرس من الكتاب بالكاميرا */
+var qrEl=document.getElementById('qrscan');
+var qrVideo=document.getElementById('qrvideo');
+var qrMsgEl=document.getElementById('qrmsg');
+var qrStream=null;
+var qrRaf=0;
+var qrRunning=false;
+var qrCanvas=document.createElement('canvas');
+var qrCtx=qrCanvas.getContext('2d');
+var qrLastBad='';
+var qrFrame=0;
+
+function qrText(t){qrMsgEl.textContent=t;}
+function qrFail(t){
+  qrText(t);
+  qrVideo.style.display='none';
+  document.getElementById('qrframe').style.display='none';
+}
+
+function qrLoadLib(cb){
+  if(window.jsQR){cb(true);return;}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  s.onload=function(){cb(!!window.jsQR);};
+  s.onerror=function(){cb(false);};
+  document.head.appendChild(s);
+}
+
+function qrStop(){
+  qrRunning=false;
+  if(qrRaf){cancelAnimationFrame(qrRaf);qrRaf=0;}
+  try{if(qrStream){qrStream.getTracks().forEach(function(t){t.stop();});}}catch(e){}
+  qrStream=null;
+  try{qrVideo.srcObject=null;}catch(e){}
+  qrEl.style.display='none';
+}
+
+function qrLessonFromText(txt){
+  if(!txt){return -1;}
+  var s=String(txt).trim();
+  var m=s.match(/[?&#]l=(\d{1,3})/i);
+  if(m){return parseInt(m[1],10);}
+  m=s.match(/^(\d{1,3})$/);
+  if(m){return parseInt(m[1],10);}
+  return -1;
+}
+
+function qrTick(){
+  if(!qrRunning){return;}
+  qrRaf=requestAnimationFrame(qrTick);
+  qrFrame=qrFrame+1;
+  if(qrFrame%6!==0){return;}
+  if(qrVideo.readyState<2){return;}
+  var w=qrVideo.videoWidth,h=qrVideo.videoHeight;
+  if(!w||!h){return;}
+  var sw=Math.min(w,480);
+  var sh=Math.round(h*sw/w);
+  if(qrCanvas.width!==sw||qrCanvas.height!==sh){qrCanvas.width=sw;qrCanvas.height=sh;}
+  try{qrCtx.drawImage(qrVideo,0,0,sw,sh);}catch(e){return;}
+  var img;
+  try{img=qrCtx.getImageData(0,0,sw,sh);}catch(e){return;}
+  var code=null;
+  try{code=window.jsQR(img.data,sw,sh);}catch(e){code=null;}
+  if(!code||!code.data){return;}
+  var k=qrLessonFromText(code.data);
+  if(k<0||k>=LESSONS.length){
+    if(code.data!==qrLastBad){
+      qrLastBad=code.data;
+      qrText('الكود ده مش كود درس. جرّبي كود تاني من الكتاب.');
+      beep(220,0.15);
+    }
+    return;
+  }
+  qrLastBad='';
+  qrStop();
+  beep(880,0.12);
+  begin(k);
+}
+
+function openQr(){
+  qrLastBad='';
+  qrEl.style.display='flex';
+  qrVideo.style.display='none';
+  document.getElementById('qrframe').style.display='none';
+  qrText('بفتح الكاميرا...');
+  qrLoadLib(function(ok){
+    if(!ok){
+      qrFail('مش قادر أحمّل قارئ الكود. اتأكدي إن فيه إنترنت وجرّبي تاني، أو افتحي الدرس من قايمة الدروس.');
+      return;
+    }
+    var md=navigator.mediaDevices;
+    if(md===undefined||!md.getUserMedia){
+      qrFail('الكاميرا مش متاحة على المتصفح ده. افتحي الصفحة على الموبايل بمتصفح حديث، أو افتحي الدرس من قايمة الدروس.');
+      return;
+    }
+    md.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(function(st){
+      qrStream=st;
+      qrVideo.style.display='block';
+      document.getElementById('qrframe').style.display='block';
+      qrVideo.srcObject=st;
+      var p=qrVideo.play();
+      if(p!==undefined){p.then(function(){}).catch(function(){});}
+      qrText('وجّهي الكاميرا على كود الدرس اللي في الكتاب، وخلي الكود جوه المربع.');
+      qrRunning=true;
+      qrTick();
+    }).catch(function(err){
+      var n=(err&&err.name)?String(err.name):'';
+      if(n==='NotAllowedError'||n==='SecurityError'){
+        qrFail('مسموحش للكاميرا تشتغل. لازم تسمحي للمتصفح بالكاميرا، وتفتحي الصفحة بـ https.');
+      }else if(n==='NotFoundError'||n==='OverconstrainedError'||n==='DevicesNotFoundError'){
+        qrFail('مفيش كاميرا متاحة على الجهاز ده. افتحي الدرس من قايمة الدروس.');
+      }else if(n==='NotReadableError'||n==='TrackStartError'){
+        qrFail('الكاميرا مشغولة بتطبيق تاني. اقفلي التطبيق التاني وجرّبي تاني.');
+      }else{
+        qrFail('مش قادر أفتح الكاميرا. جرّبي تاني، أو افتحي الدرس من قايمة الدروس.');
+      }
+    });
+  });
+}
+
+document.getElementById('qrBtn').onclick=function(){openQr();};
+document.getElementById('qrBar').onclick=function(){openQr();};
+document.getElementById('qrcancel').onclick=function(){qrStop();};
+
+/* AR_DIRECT: فتح درس مباشرة من صفحة المواد، أو الكتاب المسموع، أو الوضع الصوتي */
+(function(){
+  var qs=new URLSearchParams(location.search);
+  var ql=qs.get('l');
+  if(ql!==null){
+    var qk=parseInt(ql,10);
+    if(!isNaN(qk)&&qk>=0&&qk<LESSONS.length){
+      menu.innerHTML='<h1>'+LESSONS[qk].t+'</h1><p>'+LESSONS[qk].hint+'</p>'+
+        '<button class="les" id="qstart" style="background:#00c853;border-color:#00c853;color:#000">\u25B6\uFE0F \u0627\u0628\u062F\u0623 \u0627\u0644\u062F\u0631\u0633</button>'+
+        '<button class="les" id="qback">\u0631\u062C\u0648\u0639 \u0644\u0644\u0645\u0648\u0627\u062F</button>';
+      document.getElementById('qstart').onclick=function(){begin(qk);};
+      document.getElementById('qback').onclick=function(){location.href='subjects.html';};
+      return;
+    }
+  }
+  if(qs.get('book')==='1'){
+    document.getElementById('bookBtn').onclick();
+    return;
+  }
+  if(qs.get('voice')==='1'){
+    document.getElementById('voiceBtn').onclick();
+    return;
+  }
+})();
+</script>
+</body>
+</html>
