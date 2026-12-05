@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لعبة الكلمات</title>
+<style>
+body{margin:0;background:#0b1f3a;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px}
+h1{font-size:30px}
+#hearts{font-size:34px;margin:6px 0}
+#q{font-size:26px;margin:16px 0;min-height:90px}
+#msg{font-size:22px;min-height:70px;color:#ffd400}
+.btn{display:block;width:100%;box-sizing:border-box;padding:24px 10px;margin:14px 0;font-size:26px;font-weight:bold;border:4px solid #fff;border-radius:24px;background:#ffd400;color:#000;cursor:pointer}
+.mic{background:#00c853}
+.home{background:#fff}
+</style>
+</head>
+<body>
+<h1>🧩 لعبة الكلمات</h1>
+<div id="hearts"></div>
+<div id="icon" style="font-size:44px;font-weight:bold;min-height:56px"></div>
+<div id="q"></div>
+<div id="msg"></div>
+<div id="opts"></div>
+<button class="btn mic" id="mic">🎤 جاوب بصوتك</button>
+<button class="btn" id="again">🔁 كرر</button>
+<button class="btn home" onclick="location.href='a1.html'">🔙 الدرس</button>
+<script>
+var R=[
+{
+"q": "ما نوع كلمة: مدرسة؟",
+"o": [
+"اسم",
+"فعل",
+"حرف"
+],
+"a": "اسم",
+"t": "الاسم",
+"ok": "مدرسة اسم لأنها تدل على مكان!",
+"no": "مش دي. مدرسة اسم لأنها تدل على مكان."
+},
+{
+"q": "ما نوع كلمة: يلعب؟",
+"o": [
+"فعل",
+"اسم",
+"حرف"
+],
+"a": "فعل",
+"t": "الفعل",
+"ok": "يلعب فعل لأنه عمل يحدث في زمن!",
+"no": "مش دي. يلعب فعل لأنه عمل."
+},
+{
+"q": "ما نوع كلمة: في؟",
+"o": [
+"حرف",
+"اسم",
+"فعل"
+],
+"a": "حرف",
+"t": "الحرف",
+"ok": "في حرف، ومعناه يظهر مع غيره!",
+"no": "مش دي. في حرف."
+},
+{
+"q": "أي كلمة فعل ماض؟",
+"o": [
+"كتب",
+"يكتب",
+"اكتب"
+],
+"a": "كتب",
+"t": "أزمنة الفعل",
+"ok": "كتب فعل ماض، حدث وانتهى!",
+"no": "مش هي. الماضي هو كتب."
+},
+{
+"q": "أي كلمة اسم؟",
+"o": [
+"كتاب",
+"ذهب",
+"إلى"
+],
+"a": "كتاب",
+"t": "الاسم",
+"ok": "كتاب اسم لأنه جماد!",
+"no": "مش هي. كتاب هو الاسم."
+}
+];
+var NUMS=['1','2','3'];
+var WORDS=['الأول','التاني','التالت'];
+function flash(ok){
+  var ic=document.getElementById('icon');
+  try{if(navigator.vibrate){if(ok){navigator.vibrate(120);}else{navigator.vibrate([200,100,200]);}}}catch(e){}
+  if(ok){ic.textContent='✅ صح';document.body.style.background='#0a6b2c';}
+  else{ic.textContent='❌ غلط';document.body.style.background='#8b1a1a';}
+  setTimeout(function(){document.body.style.background='#0b1f3a';ic.textContent='';},1500);
+}
+var i=0;
+var lives=3;
+var score=0;
+var done=false;
+var busy=false;
+var cur=[];
+var review=[];
+function hearts(){
+  var h='';
+  for(var k=0;k<3;k++){
+    if(k<lives){h+='❤️';}else{h+='🖤';}
+  }
+  document.getElementById('hearts').textContent=h;
+}
+function beep(f,d){
+  try{
+    var C=window.AudioContext;
+    if(!C){C=window.webkitAudioContext;}
+    var c=new C();
+    var o=c.createOscillator();
+    o.frequency.value=f;
+    o.connect(c.destination);
+    o.start();
+    setTimeout(function(){o.stop();},d);
+  }catch(e){}
+}
+function say(t,cb){
+  document.getElementById('msg').textContent=t;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang='ar-EG';
+    u.rate=0.95;
+    u.onend=function(){if(cb){cb();}};
+    speechSynthesis.speak(u);
+  }catch(e){if(cb){cb();}}
+}
+function shuffle(a){
+  var b=a.slice();
+  for(var j=b.length-1;j>0;j--){
+    var r=Math.floor(Math.random()*(j+1));
+    var tmp=b[j];
+    b[j]=b[r];
+    b[r]=tmp;
+  }
+  return b;
+}
+function show(){
+  busy=false;
+  var x=R[i];
+  cur=shuffle(x.o);
+  hearts();
+  document.getElementById('q').textContent='الجولة '+(i+1)+': '+x.q;
+  var h='';
+  for(var k=0;k<cur.length;k++){
+    h+='<button class="btn" onclick="pick('+k+')">'+(k+1)+') '+cur[k]+'</button>';
+  }
+  document.getElementById('opts').innerHTML=h;
+  speak();
+}
+function speak(){
+  var x=R[i];
+  var t='الجولة '+(i+1)+'. '+x.q+' ';
+  for(var k=0;k<cur.length;k++){
+    t+='الاختيار '+(k+1)+': '+cur[k]+'. ';
+  }
+  say(t);
+}
+function pick(k){
+  if(done){return;}
+  if(busy){return;}
+  busy=true;
+  var x=R[i];
+  if(cur[k]===x.a){
+    score++;flash(true);
+    beep(880,300);
+    say('أحسنت! '+x.ok,next);
+  }else{
+    lives--;flash(false);
+    review.push(x.t);hearts();
+    beep(200,400);
+    say(x.no,next);
+  }
+}
+function next(){
+  i++;
+  if(lives<=0){finish(false);return;}
+  if(i<R.length){
+    setTimeout(show,500);
+  }else{
+    finish(true);
+  }
+}
+function finish(win){
+  done=true;
+  hearts();
+  document.getElementById('opts').innerHTML='';
+  var s='';
+  if(win){
+    s='مبروك! أنقذت الجسم وجبت '+score+' من '+R.length+'.';
+    document.getElementById('q').textContent='🏆 فزت! النتيجة '+score+' من '+R.length;
+  }else{
+    s='الجسم تعب المرة دي. جبت '+score+' من '+R.length+'.';
+    document.getElementById('q').textContent='حاول تاني! النتيجة '+score+' من '+R.length;
+  }
+  if(review.length>0){
+    s+=' راجع في الدرس: '+review.join('، ')+'.';
+  }
+  say(s);
+}
+function match(t){
+  for(var k=0;k<cur.length;k++){
+    if(t.indexOf(cur[k])>-1){return k;}
+    if(t.indexOf(NUMS[k])>-1){return k;}
+    if(t.indexOf(WORDS[k])>-1){return k;}
+  }
+  return -1;
+}
+document.getElementById('again').onclick=function(){
+  if(!done){speak();}
+};
+var SR=window.SpeechRecognition;
+if(!SR){SR=window.webkitSpeechRecognition;}
+document.getElementById('mic').onclick=function(){
+  if(!SR){say('المتصفح ده مش بيدعم الصوت. استخدم كروم.');return;}
+  if(done){return;}
+  speechSynthesis.cancel();
+  var r=new SR();
+  r.lang='ar-EG';
+  document.getElementById('msg').textContent='🎤 أنا بسمعك...';
+  r.onresult=function(e){
+    var found=match(e.results[0][0].transcript);
+    if(found>-1){pick(found);}
+    else{say('ما فهمتش، قول رقم الاختيار');}
+  };
+  r.onerror=function(){say('ما سمعتكش، اضغط وحاول تاني');};
+  r.start();
+};
+window.onload=show;
+</script>
+</body>
+</html>
