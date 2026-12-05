@@ -14,6 +14,7 @@ h1{font-size:30px}
 .mic{background:#00c853}
 .home{background:#fff}
 </style>
+<script src="core.js"></script>
 </head>
 <body>
 <h1>🧩 لعبة الكلمات</h1>
@@ -175,8 +176,8 @@ function pick(k){
     beep(880,300);
     say('أحسنت! '+x.ok,next);
   }else{
-    lives--;flash(false);
-    review.push(x.t);hearts();
+    lives--;flash(false);review.push(x.t);
+    hearts();
     beep(200,400);
     say(x.no,next);
   }
