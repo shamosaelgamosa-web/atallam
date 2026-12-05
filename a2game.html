@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لعبة الجمل</title>
+<title>لعبة الألوان</title>
 <style>
 body{margin:0;background:#0b1f3a;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px}
 h1{font-size:30px}
@@ -14,9 +14,10 @@ h1{font-size:30px}
 .mic{background:#00c853}
 .home{background:#fff}
 </style>
+<script src="core.js"></script>
 </head>
 <body>
-<h1>💬 لعبة الجمل</h1>
+<h1>🎨 لعبة الألوان</h1>
 <div id="hearts"></div>
 <div id="icon" style="font-size:44px;font-weight:bold;min-height:56px"></div>
 <div id="q"></div>
@@ -24,68 +25,68 @@ h1{font-size:30px}
 <div id="opts"></div>
 <button class="btn mic" id="mic">🎤 جاوب بصوتك</button>
 <button class="btn" id="again">🔁 كرر</button>
-<button class="btn home" onclick="location.href='a2.html'">🔙 الدرس</button>
+<button class="btn home" onclick="location.href='e2.html'">🔙 الدرس</button>
 <script>
 var R=[
 {
-"q": "ما نوع جملة: الجو جميل؟",
+"q": "ماذا تعني Red؟",
 "o": [
-"اسمية",
-"فعلية",
-"حرفية"
+"أحمر",
+"أزرق",
+"أخضر"
 ],
-"a": "اسمية",
-"t": "الجملة الاسمية",
-"ok": "الجو جميل جملة اسمية لأنها بدأت باسم!",
-"no": "مش دي. الجو جميل تبدأ باسم فهي اسمية."
+"a": "أحمر",
+"t": "الألوان",
+"ok": "Red يعني أحمر!",
+"no": "مش دي. Red يعني أحمر."
 },
 {
-"q": "ما نوع جملة: كتب الطالب الدرس؟",
+"q": "ماذا تعني Blue؟",
 "o": [
-"فعلية",
-"اسمية",
-"حرفية"
+"أزرق",
+"أحمر",
+"أسود"
 ],
-"a": "فعلية",
-"t": "الجملة الفعلية",
-"ok": "كتب الطالب الدرس جملة فعلية لأنها بدأت بفعل!",
-"no": "مش دي. هذه الجملة تبدأ بفعل فهي فعلية."
+"a": "أزرق",
+"t": "الألوان",
+"ok": "Blue يعني أزرق!",
+"no": "مش دي. Blue يعني أزرق."
 },
 {
-"q": "في جملة: السماء صافية، ما المبتدأ؟",
+"q": "ماذا تعني Green؟",
 "o": [
-"السماء",
-"صافية",
-"في"
+"أخضر",
+"أصفر",
+"أزرق"
 ],
-"a": "السماء",
-"t": "المبتدأ والخبر",
-"ok": "السماء هي المبتدأ، اللي بنتكلم عنه!",
-"no": "مش هي. المبتدأ هو الذي نتكلم عنه وهو السماء."
+"a": "أخضر",
+"t": "الألوان",
+"ok": "Green يعني أخضر!",
+"no": "مش دي. Green يعني أخضر."
 },
 {
-"q": "في جملة: السماء صافية، ما الخبر؟",
+"q": "ما الرقم Two؟",
 "o": [
-"صافية",
-"السماء",
-"كتب"
+"2",
+"1",
+"3"
 ],
-"a": "صافية",
-"t": "المبتدأ والخبر",
-"ok": "صافية هي الخبر، ما قلناه عن السماء!",
-"no": "مش هي. الخبر هو ما قلناه عن المبتدأ وهو صافية."
+"a": "2",
+"t": "الأرقام",
+"ok": "Two يعني 2!",
+"no": "مش دي. Two يعني 2."
 },
 {
-"q": "في جملة: لعب الولد، من الفاعل؟",
+"q": "ما الرقم Five؟",
 "o": [
-"الولد",
-"لعب",
-"الجملة"
+"5",
+"4",
+"3"
 ],
-"a": "الولد",
-"t": "الفاعل",
-"ok": "الولد هو الفاعل، هو اللي لعب!",
-"no": "مش هو. الفاعل هو من قام بالفعل وهو الولد."
+"a": "5",
+"t": "الأرقام",
+"ok": "Five يعني 5!",
+"no": "مش دي. Five يعني 5."
 }
 ];
 var NUMS=['1','2','3'];
@@ -128,7 +129,7 @@ function say(t,cb){
   try{
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(t);
-    u.lang='ar-EG';
+    u.lang=(/[\u0600-\u06FF]/.test(String(t))?'ar-EG':'en-US');
     u.rate=0.95;
     u.onend=function(){if(cb){cb();}};
     speechSynthesis.speak(u);
@@ -160,7 +161,8 @@ function show(){
 function speak(){
   var x=R[i];
   var t='الجولة '+(i+1)+'. '+x.q+' ';
-  for(var k=0;k<cur.length;k++){t+='الاختيار '+(k+1)+': '+cur[k]+'. ';
+  for(var k=0;k<cur.length;k++){
+    t+='الاختيار '+(k+1)+': '+cur[k]+'. ';
   }
   say(t);
 }
@@ -176,8 +178,7 @@ function pick(k){
   }else{
     lives--;flash(false);
     review.push(x.t);
-    hearts();
-    beep(200,400);
+    hearts();beep(200,400);
     say(x.no,next);
   }
 }
