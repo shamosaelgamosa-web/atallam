@@ -20,6 +20,7 @@ body.hc{background:#000}
 body.hc #txt,body.hc h1{color:#ffff00}
 body.hc #sum{background:#000;border:3px solid #ffff00;color:#ffff00}
 </style>
+<script src="core.js"></script>
 </head>
 <body>
 <div class="bar"><button class="btn sm" onclick="big(1)">أ+</button><button class="btn sm" onclick="big(-1)">أ-</button><button class="btn sm" onclick="hc()">🌓 تباين</button></div>
@@ -95,8 +96,8 @@ function say(t){buzz();
   speechSynthesis.speak(u);
 }
 function hideSum(){document.getElementById('sum').style.display='none';}
-function start(){hideSum();i=0;pic(icons[0]);say(lines[0]);}
-function repeat(){hideSum();pic(icons[i]);say(lines[i]);}function next(){hideSum();if(i<lines.length-1){i++;}pic(icons[i]);say(lines[i]);}
+function start(){hideSum();i=0;pic(icons[0]);say(lines[0]);}function repeat(){hideSum();pic(icons[i]);say(lines[i]);}
+function next(){hideSum();if(i<lines.length-1){i++;}pic(icons[i]);say(lines[i]);}
 function activity(){hideSum();pic('🧪');say(" النشاط: قل مرحبا لخمسة أشخاص. الهدف أن تتعود على قول التحية بالإنجليزية.");}
 function howto(){hideSum();pic('🛠️');say("طريقة العمل. أولا: قابل أحد أفراد أسرتك وقل Hello. ثانيا: اسأله How are you. ثالثا: قل له My name is واذكر اسمك. رابعا: بدل الأدوار مع شخص آخر.");}
 function homework(){hideSum();pic('📝');say("التكليف: قل لثلاثة أشخاص Hello وMy name is، واذكر اسمك. ثم قل لهم Goodbye.");}
