@@ -14,6 +14,7 @@ h1{font-size:30px}
 .mic{background:#00c853}
 .home{background:#fff}
 </style>
+<script src="core.js"></script>
 </head>
 <body>
 <h1>🌊 لعبة النيل</h1>
@@ -168,8 +169,8 @@ function speak(){
 function pick(k){
   if(done){return;}
   if(busy){return;}
-  busy=true;
-  var x=R[i];if(cur[k]===x.a){
+  busy=true;var x=R[i];
+  if(cur[k]===x.a){
     score++;flash(true);
     beep(880,300);
     say('أحسنت! '+x.ok,next);
