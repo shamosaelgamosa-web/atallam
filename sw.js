@@ -1,6 +1,6 @@
 /* منصة أتعلم وأسمع — عامل الخدمة (Service Worker)
    يخزّن كل صفحات الموقع وملفاته، فتشتغل المنصة بالكامل بدون إنترنت بعد أول زيارة. */
-var VERSION = 'v4';
+var VERSION = 'v5';
 var CACHE  = 'suhba-site-' + VERSION;
 var RUNTIME = 'suhba-extra-' + VERSION;
 var FRESH_MS = 180000; /* لو النسخة المخزّنة أحدث من ٣ دقائق نعرضها فورًا ونجددها في الخلفية */
