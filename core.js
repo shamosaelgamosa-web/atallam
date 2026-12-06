@@ -1076,3 +1076,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(p!=="quiz2.html"||window.shRecordedCoverage){return;}
    var s=document.createElement("script");s.src="voice-quiz2.js";document.head.appendChild(s);
 })();
+
+  /* SUHBA_QUIZ2_BANK: quiz2.html ends in "2.html", so the /quiz\.html$/ guard above never matches it. */
+(function(){
+   var p=location.pathname.split("/").pop();
+   if(p!=="quiz2.html"||window.shRecordedCoverage){return;}
+   var s=document.createElement("script");s.src="voice-quiz2.js";document.head.appendChild(s);
+})();
