@@ -150,3 +150,70 @@
     if (window.matchMedia('(display-mode: standalone)').matches) hideBtn();
   } catch (e) {}
 })();
+
+/* SUHBA_NAME_FIELD: the name is asked with a small inline field on the entry page,
+   never with a blocking question card. Saving it greets the student by name. */
+(function(){
+ var p=location.pathname.split('/').pop()||'';
+ if(!(p===''||p==='index.html'||p==='subjects.html')){return;}
+ function name(){var n='';try{n=localStorage.getItem('sh_name')||'';}catch(e){n='';}return n;}
+ function greet(n){
+  var old=document.getElementById('sh_entry_name');
+  if(old&&old.parentNode){old.parentNode.removeChild(old);}
+  var h=document.querySelector('h1');
+  if(!h||n===''){return;}
+  var d=document.createElement('div');
+  d.id='sh_entry_name';d.setAttribute('role','status');
+  d.style.cssText='font-size:1.3rem;margin:10px 0;font-weight:bold';
+  d.textContent='أهلا '+n;
+  h.after(d);
+ }
+ function dropQuestion(){
+  var inp=document.getElementById('sh_name_in');
+  if(!inp){return;}
+  var box=inp.parentNode;
+  if(box&&box.parentNode){box.parentNode.removeChild(box);}
+ }
+ function field(){
+  if(name()!==''||document.getElementById('sh_name_field')){return;}
+  var h=document.querySelector('h1');
+  if(!h){return;}
+  var c=document.createElement('div');
+  c.id='sh_name_field';
+  c.setAttribute('dir','rtl');
+  c.style.cssText='margin:14px 0;padding:16px;border:3px solid #ffd400;border-radius:16px;background:#fffbe6;text-align:center;font-family:inherit';
+  var title=document.createElement('div');
+  title.style.cssText='font-size:1.15rem;margin-bottom:10px;color:#1b2a41';
+  title.textContent='اكتب اسمك هنا';
+  var inp=document.createElement('input');
+  inp.id='sh_name_field_in';inp.type='text';inp.setAttribute('autocomplete','name');
+  inp.style.cssText='font-size:1.2rem;padding:12px;border-radius:14px;border:3px solid #1b2a41;width:80%;max-width:320px;text-align:center;font-family:inherit';
+  var b=document.createElement('button');
+  b.id='sh_name_field_ok';b.className='btn';
+  b.textContent='احفظ الاسم';
+  b.style.cssText='margin-top:12px;padding:12px 26px;font-size:1.05rem;border-radius:14px;border:3px solid #fff;background:#ffd400;color:#000;font-weight:bold;font-family:inherit';
+  c.appendChild(title);c.appendChild(inp);c.appendChild(b);
+  h.after(c);
+  function save(){
+   var v=(inp.value||'').trim();
+   if(v===''){return;}
+   try{localStorage.setItem('sh_name',v);}catch(e){}
+   if(c.parentNode){c.parentNode.removeChild(c);}
+   greet(v);
+  }
+  b.onclick=save;
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();save();}});
+ }
+ function start(){
+  dropQuestion();
+  if(name()!==''){greet(name());}
+  else{field();}
+ }
+ var tries=0,iv=setInterval(function(){
+  if(document.body){start();}
+  if(document.getElementById('sh_name_field')||name()!==''){clearInterval(iv);}
+  else if(++tries>40){clearInterval(iv);}
+ },200);
+ setTimeout(dropQuestion,1200);
+ setTimeout(dropQuestion,3000);
+})();
