@@ -1095,11 +1095,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  var lastSpoken=-1;
  function L(){return window.lines;}
  function cur(){return (typeof window.i==='number')?window.i:0;}
- window.shChainNext=function(){
+ var gen=0;
+ window.shChainNext=function(myGen){
   var a=L();
   if(!a||!a.length){return;}
   if(cur()>=a.length-1){return;}
+  if(typeof myGen==='number'&&myGen!==gen){return;}
   setTimeout(function(){
+   if(typeof myGen==='number'&&myGen!==gen){return;}
    try{if(typeof window.next==='function'){window.next();}}catch(e){}
   },260);
  };
@@ -1110,10 +1113,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(u.text!==a[cur()]){return;}
    if(typeof u.onend==='function'){return;}
    lastSpoken=cur();
-   u.onend=function(){window.shChainNext();};
+   var myGen=gen;
+   u.onend=function(){window.shChainNext(myGen);};
   }catch(e){}
  }
  var sp=window.speechSynthesis;
+ /* Any cancel (another block starting, a stop button, a page action) ends the chain,
+    so a queued advance can never cut off the block that just started. */
+ if(sp&&sp.cancel&&!sp.__shCancel){
+  var oc=sp.cancel.bind(sp);
+  sp.__shCancel=true;
+  sp.cancel=function(){gen++;try{return oc();}catch(e){}};
+ }
  if(sp&&sp.speak&&!sp.__shChain){
   var orig=sp.speak.bind(sp);
   sp.__shChain=true;
