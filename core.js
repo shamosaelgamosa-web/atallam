@@ -1027,16 +1027,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* SUHBA_WELCOME_AUTOSTART: the entry welcome greets every visit.
    No state is kept between loads, so a reload, a new tab or a return to this page
-   all speak again. The only guard is this page instance's own flag, so two welcome
-   clips can never play over each other. The clip's source is never swapped while it
-   plays. If the browser refuses audio before a gesture, the first natural touch starts it. */
+   all speak again, including a return from the back/forward cache. The only guard
+   is this page instance's own flag, so two welcome clips can never play over each
+   other. The clip's source is never swapped while it plays. If the browser refuses
+   audio before a gesture, the first natural touch starts it. */
 (function(){
  var p=location.pathname.split('/').pop()||'';
  if(!(p===''||p==='index.html'||p==='subjects.html')){return;}
  var started=false,cleaned=false;
  function speaking(){
   var a=window.shWelcomeAudio;
-  return !!(a&&(!a.paused||a.currentTime>0));
+  return !!(a&&!a.paused&&a.currentTime>0);
  }
  var evs=['pointerdown','touchstart','click','keydown','scroll'];
  function off(){
@@ -1045,9 +1046,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   evs.forEach(function(ev){document.removeEventListener(ev,on,true);});
  }
  function on(){attempt();}
- function attempt(){
+ function attempt(force){
   var a=window.shWelcomeAudio;
   if(!a){return;}
+  if(force){started=false;try{a.pause();a.currentTime=0;}catch(e){}}
   if(started||speaking()){started=true;off();return;}
   var pr=null;
   try{a.playbackRate=window.shRate?window.shRate():1;pr=a.play();}catch(e){return;}
@@ -1058,6 +1060,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  evs.forEach(function(ev){document.addEventListener(ev,on,true);});
  document.addEventListener('visibilitychange',function(){
   if(!document.hidden&&!started){attempt();}
+ },false);
+ window.addEventListener('pageshow',function(e){
+  if(e.persisted){attempt(true);}
  },false);
  var tries=0,iv=setInterval(function(){
   if(window.shWelcomeAudio){clearInterval(iv);attempt();}
