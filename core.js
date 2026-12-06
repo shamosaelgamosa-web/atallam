@@ -1024,3 +1024,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
  },150);
 })();
+
+/* SUHBA_WELCOME_AUTOSTART: the entry welcome starts on its own. If the browser
+   blocks audio before a gesture, the first natural gesture starts it, so the
+   dedicated button stays only as a fallback. */
+(function(){
+ var p=location.pathname.split("/").pop()||"";
+ if(!(p===""||p==="index.html"||p==="subjects.html")){return;}
+ function go(){
+  var a=window.shWelcomeAudio;
+  if(!a){return false;}
+  if(!a.paused&&a.currentTime>0){return true;}
+  if(a.ended){return true;}
+  var pr=null;
+  try{a.currentTime=0;a.playbackRate=window.shRate?window.shRate():1;pr=a.play();}catch(e){return false;}
+  if(pr&&pr.then){pr.then(function(){window.shWelcomeSolo=true;}).catch(function(){});}
+  return true;
+ }
+ setTimeout(go,150);
+ var evs=["pointerdown","touchstart","click","keydown","scroll"];
+ function once(){ if(go()){cleanup();} }
+ function cleanup(){ evs.forEach(function(ev){document.removeEventListener(ev,once,false);}); }
+ evs.forEach(function(ev){document.addEventListener(ev,once,false);});
+ setTimeout(cleanup,60000);
+})();
