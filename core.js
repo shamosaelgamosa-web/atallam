@@ -1025,41 +1025,46 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  },150);
 })();
 
-/* SUHBA_WELCOME_AUTOSTART: the entry welcome starts on its own, once per session.
-   The clip's source is never swapped while it is playing, so a start is never aborted.
-   Only if the browser refuses audio before a gesture does the first natural touch start it. */
+/* SUHBA_WELCOME_AUTOSTART: every fresh entry speaks the welcome once.
+   Only a start within the last 60 seconds suppresses another, so a bfcache
+   restore or a rapid reload does not double-fire while a real visit still speaks.
+   The clip's source is never swapped while it plays. If the browser refuses audio
+   before a gesture, the first natural touch starts it. */
 (function(){
  var p=location.pathname.split('/').pop()||'';
  if(!(p===''||p==='index.html'||p==='subjects.html')){return;}
- var KEY='sh_welcome_started';
- function started(){try{return sessionStorage.getItem(KEY)==='1';}catch(e){return false;}}
- function mark(){try{sessionStorage.setItem(KEY,'1');}catch(e){}}
- var evs=['pointerdown','touchstart','click','keydown','scroll'],listening=false,cleaned=false;
+ var KEY='sh_welcome_at',WINDOW=60000;
+ function last(){try{return parseInt(sessionStorage.getItem(KEY)||'0',10)||0;}catch(e){return 0;}}
+ function mark(){try{sessionStorage.setItem(KEY,String(Date.now()));}catch(e){}}
+ function speaking(){
+  var a=window.shWelcomeAudio;
+  return !!(a&&(!a.paused||a.currentTime>0));
+ }
+ var evs=['pointerdown','touchstart','click','keydown','scroll'],cleaned=false;
  function off(){
   if(cleaned){return;}
-  cleaned=true;listening=false;
+  cleaned=true;
   evs.forEach(function(ev){document.removeEventListener(ev,on,true);});
  }
- function on(){attempt();}
- function attach(){
-  if(listening||cleaned){return;}
-  listening=true;
-  evs.forEach(function(ev){document.addEventListener(ev,on,true);});
-  setTimeout(off,90000);
+ function on(){
+  if(speaking()){mark();off();return;}
+  attempt();
  }
  function attempt(){
   var a=window.shWelcomeAudio;
   if(!a){return;}
-  if(started()||a.__shStarted){a.__shStarted=true;off();return;}
-  if(!a.paused&&a.currentTime>0){a.__shStarted=true;mark();off();return;}
+  if(speaking()){mark();off();return;}
+  if(Date.now()-last()<WINDOW){off();return;}
   var pr=null;
-  try{a.playbackRate=window.shRate?window.shRate():1;pr=a.play();}catch(e){attach();return;}
-  if(pr&&pr.then){pr.then(function(){a.__shStarted=true;mark();off();},function(){attach();});}
-  else{attach();}
+  try{a.playbackRate=window.shRate?window.shRate():1;pr=a.play();}catch(e){return;}
+  if(pr&&pr.then){
+   pr.then(function(){mark();off();},function(){});
+  }
  }
- document.addEventListener('play',function(e){
-  if(e.target&&e.target===window.shWelcomeAudio){e.target.__shStarted=true;}
- },true);
+ evs.forEach(function(ev){document.addEventListener(ev,on,true);});
+ document.addEventListener('visibilitychange',function(){
+  if(!document.hidden&&window.shWelcomeAudio&&!speaking()){attempt();}
+ },false);
  var tries=0,iv=setInterval(function(){
   if(window.shWelcomeAudio){clearInterval(iv);attempt();}
   else if(++tries>40){clearInterval(iv);}
