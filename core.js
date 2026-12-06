@@ -778,3 +778,110 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 ;(function(){var p=location.pathname.split('/').pop();if(!/quiz\.html$/.test(p)){return;}var s=document.createElement('script');s.src='voice-'+p.replace('.html','')+'.js';document.head.appendChild(s);})();
 
 ;(function(){var p=location.pathname.split('/').pop();if(!/quiz\.html$/.test(p)){return;}var base='voice-'+p.replace('.html','')+'.js';var i=0;function next(){if(window.shRecordedCoverage||i>9){return;}var s=document.createElement('script');s.src=(i?i+'-':'')+base;i++;s.onerror=next;document.head.appendChild(s);}setTimeout(next,600);})();
+
+/* SUHBA_WELCOME_SOLO: the recorded welcome is the only voice heard on entry.
+   Device speech that would start on top of it is held back and played after it,
+   so nothing is lost and nothing overlaps. */
+(function(){
+    if(!window.speechSynthesis){return;}
+    var page=(location.pathname.split('/').pop()||'');
+    var entry=(page===''||page==='index.html'||page==='subjects.html');
+    var hasName=false;
+    try{hasName=!!localStorage.getItem('sh_name');}catch(e){}
+
+   var held=[];
+    var origSpeak=speechSynthesis.speak.bind(speechSynthesis);
+
+   function sayLater(text){
+         try{
+                 var u=new SpeechSynthesisUtterance(text);
+                 u.lang='ar-EG';
+                 origSpeak(u);
+         }catch(e){}
+   }
+    function flush(){
+          if(!held.length){return;}
+          var q=held; held=[];
+          q.forEach(function(t,i){ setTimeout(function(){ sayLater(t); }, i*50); });
+    }
+    function release(){ if(!window.shWelcomeSolo){return;} window.shWelcomeSolo=false; flush(); }
+
+   /* Returning visitor: the recorded clip autoplays on this page, so hold device
+       speech from parse time, before the daily question or any other automatic
+       greeting can begin. */
+   if(entry&&hasName){window.shWelcomeSolo=true;}
+
+   speechSynthesis.speak=function(u){
+         var t=(u&&typeof u.text==='string')?u.text:'';
+         try{
+                 if(window.shWelcomeSolo){ if(t){held.push(t);} return; }
+                 /* First visit: the name greeting is replaced by the recorded welcome. */
+           if(entry&&window.shWelcomeAudio&&/^\s*أهلا\s/.test(t)){return;}
+         }catch(e){}
+         return origSpeak(u);
+   };
+
+   /* If the clip never actually starts (autoplay blocked, or no saved name) the
+       held speech is played within a couple of seconds, so nothing stays silent. */
+   var deadline=setTimeout(function(){
+         var a=window.shWelcomeAudio;
+         if(!a||a.paused||a.ended||a.currentTime===0){release();}
+   },2500);
+    var watch=setInterval(function(){
+          var a=window.shWelcomeAudio;
+          if(!a){return;}
+          if(!a.paused&&!a.ended&&a.currentTime>0){
+                  window.shWelcomeSolo=true;
+                  clearTimeout(deadline);
+                  clearInterval(watch);
+          }
+    },200);
+    setTimeout(function(){clearInterval(watch);},20000);
+
+   ['ended','error','abort','pause'].forEach(function(ev){
+         document.addEventListener(ev,function(e){
+                 if(e.target&&e.target===window.shWelcomeAudio){release();}
+         },true);
+   });
+
+   /* Her own touch takes over: the welcome stops so her speech plays alone. */
+   document.addEventListener('pointerdown',function(){
+         var a=window.shWelcomeAudio;
+         if(a&&!a.paused&&!a.ended){try{a.pause();}catch(e){}}
+         release();
+   },true);
+})();
+
+/* SUHBA_BANK_MAP: the exact recorded-bank filename for each quiz page.
+   No numeric probing: a page loads its own named file, or stays on device speech. */
+;(function(){
+    var MAP={
+        a1quiz: 'voice-a1.js',
+        a2quiz: 'voice-a2quiz.js',
+        a3quiz: 'voice-a3quiz.js',
+        a4quiz: 'voice-a4quiz.js',
+        e1quiz: 'voice-e1quiz.js',
+        e2quiz: 'voice-e2quiz.js',
+        e3quiz: 'voice-e3quiz.js',
+        e4quiz: 'voice-e4quiz.js',
+        lesson3quiz: 'voice-lesson3quiz.js',
+        lesson4quiz: 'voice-lesson4quiz.js',
+        m1quiz: 'voice-m1quiz.js',
+        m2quiz: 'voice-m2quiz.js',
+        m3quiz: 'voice-m3quiz.js',
+        m4quiz: 'voice-m4quiz.js',
+        quiz: 'voice-quiz.js',
+        quiz2: 'voice-quiz2.js',
+        s1quiz: 'voice-s1quiz.js',
+        s2quiz: 'voice-s2quiz.js',
+        s3quiz: 'voice-s3quiz.js',
+        s4quiz: 'voice-s4quiz.js'
+    };
+    var p=location.pathname.split('/').pop();
+    if(!/quiz\.html$/.test(p)||window.shRecordedCoverage){return;}
+    var file=MAP[p.replace('.html','')];
+    if(!file){return;}
+    var s=document.createElement('script');
+    s.src=file;
+    document.head.appendChild(s);
+})();
