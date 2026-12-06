@@ -902,3 +902,77 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           },true);
     });
 })();
+
+  /* SUHBA_AUDIO_SAFE: the recorded welcome plays, and nothing can leave the page silent.
+   1) the clip is served as a Blob URL, which plays more reliably than a large data URI;
+   2) device speech is held only while the clip is actually playing, never longer;
+   3) if the clip cannot start, the device voice says the welcome instead, so the
+      button is never a dead click; the two never speak at the same time. */
+(function(){
+   var TXT='أهلا بيكي في منصة أتعلم وأسمع. اختاري الدرس اللي تحبي تسمعيه، واسمعي الشرح بصوتك المسجل.';
+   var t0=Date.now(),started=false;
+   function clip(){
+       var a=window.shWelcomeAudio;
+       return (a&&!a.paused&&!a.ended&&a.currentTime>0)?a:null;
+   }
+   function say(t){
+       try{
+            var u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';
+            var v=speechSynthesis.getVoices()||[];
+            for(var i=0;i<v.length;i++){if((v[i].lang||'').toLowerCase().indexOf('ar')===0){u.voice=v[i];break;}}
+            speechSynthesis.speak(u);
+       }catch(e){}
+   }
+   window.shWelcomeFallback=function(){
+       window.shWelcomeSolo=false;
+       if(clip()){return;}
+       say(TXT);
+   };
+   function toBlob(a){
+       try{
+            if(!a||!/^data:/.test(a.src||'')){return;}
+            var b64=a.src.split(',')[1],bin=atob(b64),u8=new Uint8Array(bin.length);
+            for(var i=0;i<bin.length;i++){u8[i]=bin.charCodeAt(i);}
+            a.src=URL.createObjectURL(new Blob([u8],{type:'audio/mpeg'}));
+       }catch(e){}
+   }
+   var boot=setInterval(function(){
+       var a=window.shWelcomeAudio;
+       if(!a){return;}
+       clearInterval(boot);toBlob(a);a.muted=false;
+       try{a.volume=1;}catch(e){}
+       ['playing','timeupdate'].forEach(function(ev){a.addEventListener(ev,function(){if(a.currentTime>0){started=true;}});});
+   },200);
+   /* selective suppression: only while the clip is really playing */
+  var last=-1,still=0;
+   setInterval(function(){
+       var a=window.shWelcomeAudio,p=clip();
+       if(p){window.shWelcomeSolo=true;started=true;}
+       else if(window.shWelcomeSolo&&Date.now()-t0>3000){window.shWelcomeSolo=false;}
+       if(!a||!p){last=-1;still=0;return;}
+       if(Math.abs(a.currentTime-last)<0.01){still++;}else{still=0;}
+       last=a.currentTime;
+       if(still>=4){window.shWelcomeSolo=false;a.pause();}
+   },300);
+   function play(){
+       var a=window.shWelcomeAudio,b=document.getElementById('sh_welcome_play');
+       window.shWelcomeSolo=false;
+       try{speechSynthesis.cancel();}catch(e){}
+       if(!a){say(TXT);return;}
+       toBlob(a);a.muted=false;
+       try{a.volume=1;a.playbackRate=window.shRate?window.shRate():1;a.currentTime=0;}catch(e){}
+       var guard=setTimeout(function(){
+            var p=clip();
+            if(!p&&!started){say(TXT);}
+       },1600);
+       function done(){started=true;clearTimeout(guard);window.shWelcomeSolo=true;if(b){b.textContent='🔊 أعد سماع الترحيب';}}
+       function fail(){clearTimeout(guard);if(!clip()){say(TXT);}}
+       try{var pr=a.play();if(pr&&pr.then){pr.then(done,fail);}else{done();}}catch(e){fail();}
+   }
+   var n=0,iv=setInterval(function(){
+       var b=document.getElementById('sh_welcome_play');
+       if(!b){if(++n>60){clearInterval(iv);}return;}
+       clearInterval(iv);
+       b.onclick=function(ev){if(ev){ev.preventDefault();}play();};
+   },250);
+})();
