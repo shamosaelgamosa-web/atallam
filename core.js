@@ -692,8 +692,8 @@ function init(){
   abort();locked=false;
   if(window.done)return;
   if(!enabled){status('اضغط ابدأ الاختبار المنطوق، أو اختر الإجابة مباشرة.');return;}
-  var x=window.Q[window.i],t='السؤال '+(window.i+1)+'. '+x.q+'. ';
-  (window.cur||[]).forEach(function(o,k){t+='الاختيار '+(k+1)+': '+o+'. ';});t+='قل رقم الاختيار.';
+  var x=window.Q[window.i],t=x.q+' ';
+  (window.cur||[]).forEach(function(o,k){t+=['الاختيار الأول.','الاختيار الثاني.','الاختيار الثالث.'][k]+' '+o+' ';});t+='قل رقم الاختيار.';
   status(t);var my=epoch,finished=false;
   function finish(){if(finished||my!==epoch)return;finished=true;clearTimeout(timer);timer=setTimeout(listen,450);}
   try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.onend=finish;u.onerror=function(){if(my===epoch){clearTimeout(timer);status('تعذرت القراءة الصوتية. اختر الإجابة مباشرة أو اضغط كرر السؤال.');}};speechSynthesis.speak(u);timer=setTimeout(function(){if(my===epoch&&!finished){speechSynthesis.cancel();status('لم يكتمل نطق السؤال. اضغط كرر السؤال أو اختر الإجابة مباشرة.');}},Math.max(20000,t.length*160));}catch(e){status('تعذرت القراءة الصوتية. اختر الإجابة مباشرة.');}
@@ -735,3 +735,9 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+(function(){if(location.pathname.endsWith('a1quiz.html')){var s=document.createElement('script');s.src='voice-a1.js';document.head.appendChild(s);}})();
+
+/* Network-dependent accessibility features: show verified limits rather than promise offline speech. */
+(function(){function init(){if(location.pathname.endsWith('readcam.html')){var note=document.createElement('p');note.id='sh_ocr_notice';note.setAttribute('role','note');note.style.cssText='font-size:1.1rem;line-height:1.8;padding:12px;border:2px solid #ffd400;margin:12px';note.textContent='قراءة الصور بالكاميرا تحتاج حاليًا إلى الإنترنت لتحميل محرك التعرف على الحروف. لا يُضمن عملها دون اتصال. تحويل النص المقروء إلى صوت يستخدم صوت الجهاز حاليًا، وليس الصوت الجديد المسجل.';document.querySelector('h1').after(note);window.addEventListener('offline',function(){document.getElementById('st').textContent='أنت دون اتصال. قراءة صورة جديدة غير مضمونة دون الإنترنت.';});} }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
