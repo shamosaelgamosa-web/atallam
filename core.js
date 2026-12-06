@@ -1034,6 +1034,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
  var p=location.pathname.split('/').pop()||'';
  if(!(p===''||p==='index.html'||p==='subjects.html')){return;}
+ try{window.SH_WELCOME_VER='v4';}catch(e){}
  var started=false,cleaned=false;
  function speaking(){
   var a=window.shWelcomeAudio;
