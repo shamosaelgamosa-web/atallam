@@ -654,6 +654,7 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
   }catch(e){}
 })();
 
+
 /* SUHBA_SPOKEN_QUIZ_V3: same accessible voice-answer flow on every lesson quiz. */
 (function(){
 'use strict';
@@ -705,10 +706,10 @@ function init(){
   window.say=function(t,cb){var called=false;function once(){if(called)return;called=true;if(cb)cb();}if(!cb)return origSay(t);try{origSay(t,once);}catch(e){once();}setTimeout(once,Math.max(4000,t.length*110));};
   try{oldPick(k);}finally{window.say=origSay;}
  };
- go.onclick=function(){enabled=true;go.textContent='🔊 إعادة سماع السؤال';window.speak();};
+ go.onclick=function(){enabled=true;go.textContent='🔊 إعادة سماع السؤال';setTimeout(window.speak,220);};
  stop.onclick=function(){enabled=false;abort();speechSynthesis.cancel();status('توقف الاستماع التلقائي. لا يزال بإمكانك اختيار الإجابة مباشرة.');};
  mic.onclick=function(){if(window.done)return;enabled=true;speechSynthesis.cancel();listen();};
- document.getElementById('again').onclick=function(){if(!window.done){enabled=true;window.speak();}};
+ document.getElementById('again').onclick=function(){if(!window.done){enabled=true;setTimeout(window.speak,220);}};
  window.addEventListener('pagehide',function(){enabled=false;abort();speechSynthesis.cancel();});
  document.addEventListener('visibilitychange',function(){if(document.hidden){abort();speechSynthesis.cancel();}});
 }
@@ -741,3 +742,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Network-dependent accessibility features: show verified limits rather than promise offline speech. */
 (function(){function init(){if(location.pathname.endsWith('readcam.html')){var note=document.createElement('p');note.id='sh_ocr_notice';note.setAttribute('role','note');note.style.cssText='font-size:1.1rem;line-height:1.8;padding:12px;border:2px solid #ffd400;margin:12px';note.textContent='قراءة الصور بالكاميرا تحتاج حاليًا إلى الإنترنت لتحميل محرك التعرف على الحروف. لا يُضمن عملها دون اتصال. تحويل النص المقروء إلى صوت يستخدم صوت الجهاز حاليًا، وليس الصوت الجديد المسجل.';document.querySelector('h1').after(note);window.addEventListener('offline',function(){document.getElementById('st').textContent='أنت دون اتصال. قراءة صورة جديدة غير مضمونة دون الإنترنت.';});} }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+
+/* OCR offline preparation: cache the exact pinned worker, WASM and language packs. */
+(function(){
+if(!location.pathname.endsWith('readcam.html'))return;
+var urls=['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js','https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js','https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm','https://cdn.jsdelivr.net/npm/@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz','https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'];
+function init(){
+var st=document.getElementById('st');var b=document.createElement('button');b.className='btn';b.id='sh_ocr_prepare';b.textContent='⬇ جهّز قراءة الصور دون إنترنت';document.querySelector('h1').after(b);
+function patch(){if(!window.Tesseract||Tesseract.__shPinned)return;var orig=Tesseract.recognize;Tesseract.recognize=function(img,langs,opts){opts=Object.assign({},opts,{workerPath:urls[1],corePath:urls[2],cacheMethod:'write',workerBlobURL:true});return orig(img,langs,opts);};Tesseract.__shPinned=true;}
+patch();
+var note=document.getElementById('sh_ocr_notice');if(note&&localStorage.getItem('sh_ocr_ready')==='1')note.textContent='أدوات قراءة الصور محفوظة في هذا المتصفح. يتطلب التجهيز الأول الإنترنت، وقد تحتاج إلى إعادة التجهيز بعد مسح بيانات الموقع. نطق النص يستخدم صوت الجهاز حاليًا.';
+b.onclick=async function(){b.disabled=true;st.textContent='يجري حفظ محرك القراءة واللغات. أبقِ الإنترنت متصلًا حتى تظهر رسالة النجاح.';
+try{await navigator.serviceWorker.ready;var cache=await caches.open('suhba-extra-v2');for(var i=0;i<urls.length;i++){var r=await fetch(urls[i],{mode:'cors'});if(!r.ok)throw Error('download');await cache.put(urls[i],r);st.textContent='حفظ أدوات القراءة: '+(i+1)+' من '+urls.length;}
+patch();var blank=document.createElement('canvas');blank.width=300;blank.height=120;var ctx=blank.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,300,120);await Tesseract.recognize(blank,'ara+eng');localStorage.setItem('sh_ocr_ready','1');st.textContent='تم تجهيز محرك قراءة الصور على هذا المتصفح. جرّب القراءة بعد فصل الإنترنت. نطق النص يستخدم صوت الجهاز.';var note=document.getElementById('sh_ocr_notice');if(note)note.textContent='تم تنزيل أدوات قراءة الصور على هذا المتصفح. يعمل التعرف محليًا بعد اكتمال الحفظ. قد يحذف المتصفح البيانات عند مسح التخزين. نطق النص يستخدم صوت الجهاز حاليًا.';
+}catch(e){console.error('OCRPREP',e);st.textContent='لم يكتمل التجهيز. حافظ على اتصال الإنترنت وحاول مرة أخرى. لم نؤكد جاهزية القراءة دون اتصال.';}finally{b.disabled=false;}};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
