@@ -217,26 +217,3 @@
  setTimeout(dropQuestion,1200);
  setTimeout(dropQuestion,3000);
 })();
-
-/* SUHBA_NAME_FIELD: the name is asked with a small inline field on the entry page,
-   never with a blocking question card. Saving it greets the student by name. */
-(function(){
-   var p=location.pathname.split('/').pop()||'';
-   if(!(p===''||p==='index.html'||p==='subjects.html')){return;}
-   function name(){var n='';try{n=localStorage.getItem('sh_name')||'';}catch(e){n='';}return n;}
-   function greet(n){
-       var old=document.getElementById('sh_entry_name');
-       if(old&&old.parentNode){old.parentNode.removeChild(old);}
-       var h=document.querySelector('h1');
-       if(!h||n===''){return;}
-       var d=document.createElement('div');
-       d.id='sh_entry_name';d.setAttribute('role','status');
-       d.style.cssText='font-size:1.3rem;margin:10px 0;font-weight:bold';
-       d.textContent='أهلا '+n;
-       h.after(d);
-   }
-   function dropQuestion(){
-       var inp=document.getElementById('sh_name_in');
-       if(!inp){return;}
-       var box=inp.parentNode;
-       if(box&&box.parentNode)
