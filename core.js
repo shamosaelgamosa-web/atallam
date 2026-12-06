@@ -1025,45 +1025,39 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  },150);
 })();
 
-/* SUHBA_WELCOME_AUTOSTART: every fresh entry speaks the welcome once.
-   Only a start within the last 60 seconds suppresses another, so a bfcache
-   restore or a rapid reload does not double-fire while a real visit still speaks.
-   The clip's source is never swapped while it plays. If the browser refuses audio
-   before a gesture, the first natural touch starts it. */
+/* SUHBA_WELCOME_AUTOSTART: the entry welcome greets every visit.
+   No state is kept between loads, so a reload, a new tab or a return to this page
+   all speak again. The only guard is this page instance's own flag, so two welcome
+   clips can never play over each other. The clip's source is never swapped while it
+   plays. If the browser refuses audio before a gesture, the first natural touch starts it. */
 (function(){
  var p=location.pathname.split('/').pop()||'';
  if(!(p===''||p==='index.html'||p==='subjects.html')){return;}
- var KEY='sh_welcome_at',WINDOW=60000;
- function last(){try{return parseInt(sessionStorage.getItem(KEY)||'0',10)||0;}catch(e){return 0;}}
- function mark(){try{sessionStorage.setItem(KEY,String(Date.now()));}catch(e){}}
+ var started=false,cleaned=false;
  function speaking(){
   var a=window.shWelcomeAudio;
   return !!(a&&(!a.paused||a.currentTime>0));
  }
- var evs=['pointerdown','touchstart','click','keydown','scroll'],cleaned=false;
+ var evs=['pointerdown','touchstart','click','keydown','scroll'];
  function off(){
   if(cleaned){return;}
   cleaned=true;
   evs.forEach(function(ev){document.removeEventListener(ev,on,true);});
  }
- function on(){
-  if(speaking()){mark();off();return;}
-  attempt();
- }
+ function on(){attempt();}
  function attempt(){
   var a=window.shWelcomeAudio;
   if(!a){return;}
-  if(speaking()){mark();off();return;}
-  if(Date.now()-last()<WINDOW){off();return;}
+  if(started||speaking()){started=true;off();return;}
   var pr=null;
   try{a.playbackRate=window.shRate?window.shRate():1;pr=a.play();}catch(e){return;}
   if(pr&&pr.then){
-   pr.then(function(){mark();off();},function(){});
+   pr.then(function(){started=true;off();},function(){});
   }
  }
  evs.forEach(function(ev){document.addEventListener(ev,on,true);});
  document.addEventListener('visibilitychange',function(){
-  if(!document.hidden&&window.shWelcomeAudio&&!speaking()){attempt();}
+  if(!document.hidden&&!started){attempt();}
  },false);
  var tries=0,iv=setInterval(function(){
   if(window.shWelcomeAudio){clearInterval(iv);attempt();}
