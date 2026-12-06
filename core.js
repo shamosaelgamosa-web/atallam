@@ -670,6 +670,7 @@ function init(){
  function status(t){msg.textContent=t;}
  function norm(t){return String(t).toLowerCase().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[أإآ]/g,'ا').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();}
  function match(t){var s=norm(t),arr=window.cur||[];var aliases=[['1','واحد','واحدة','الاول','الاولى'],['2','اتنين','اثنين','اثنان','الثاني','الثانية','التاني'],['3','تلاتة','ثلاثة','الثالث','الثالثة','التالت']];
+ if(/^[123]$/.test(s))return Number(s)-1;
  for(var k=0;k<arr.length;k++)if(s===norm(arr[k]))return k;
  var tokens=s.split(' '),hits=[];for(var n=0;n<Math.min(arr.length,3);n++)if(aliases[n].some(w=>tokens.includes(norm(w))))hits.push(n);
  if(hits.length===1)return hits[0];return -1;}
