@@ -772,3 +772,5 @@ patch();var blank=document.createElement('canvas');blank.width=300;blank.height=
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+;(function(){function q(){var m=0,i,els=document.querySelectorAll('body *');for(i=0;i<els.length;i++){var s=getComputedStyle(els[i]);if(s.position!=='fixed'||s.display==='none'||s.visibility==='hidden'){continue;}var b=els[i].getBoundingClientRect();if(b.height>=20&&b.top>window.innerHeight*0.5&&b.bottom>=window.innerHeight-4&&b.height>m){m=b.height;}}var d=document.getElementById('sh_dock');var h=Math.max(m,d?d.offsetHeight:0);document.body.style.paddingBottom=(h+16)+'px';}window.addEventListener('load',function(){q();setTimeout(q,400);setTimeout(q,1500);});window.addEventListener('resize',q);})();
