@@ -930,7 +930,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    };
    function toBlob(a){
        try{
-            if(!a||!/^data:/.test(a.src||'')){return;}
+            if(!a||a.__shStarted||!a.paused||a.currentTime>0||!/^data:/.test(a.src||'')){return;}
             var b64=a.src.split(',')[1],bin=atob(b64),u8=new Uint8Array(bin.length);
             for(var i=0;i<bin.length;i++){u8[i]=bin.charCodeAt(i);}
             a.src=URL.createObjectURL(new Blob([u8],{type:'audio/mpeg'}));
@@ -1025,26 +1025,43 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  },150);
 })();
 
-/* SUHBA_WELCOME_AUTOSTART: the entry welcome starts on its own. If the browser
-   blocks audio before a gesture, the first natural gesture starts it, so the
-   dedicated button stays only as a fallback. */
+/* SUHBA_WELCOME_AUTOSTART: the entry welcome starts on its own, once per session.
+   The clip's source is never swapped while it is playing, so a start is never aborted.
+   Only if the browser refuses audio before a gesture does the first natural touch start it. */
 (function(){
- var p=location.pathname.split("/").pop()||"";
- if(!(p===""||p==="index.html"||p==="subjects.html")){return;}
- function go(){
-  var a=window.shWelcomeAudio;
-  if(!a){return false;}
-  if(!a.paused&&a.currentTime>0){return true;}
-  if(a.ended){return true;}
-  var pr=null;
-  try{a.currentTime=0;a.playbackRate=window.shRate?window.shRate():1;pr=a.play();}catch(e){return false;}
-  if(pr&&pr.then){pr.then(function(){window.shWelcomeSolo=true;}).catch(function(){});}
-  return true;
+ var p=location.pathname.split('/').pop()||'';
+ if(!(p===''||p==='index.html'||p==='subjects.html')){return;}
+ var KEY='sh_welcome_started';
+ function started(){try{return sessionStorage.getItem(KEY)==='1';}catch(e){return false;}}
+ function mark(){try{sessionStorage.setItem(KEY,'1');}catch(e){}}
+ var evs=['pointerdown','touchstart','click','keydown','scroll'],listening=false,cleaned=false;
+ function off(){
+  if(cleaned){return;}
+  cleaned=true;listening=false;
+  evs.forEach(function(ev){document.removeEventListener(ev,on,true);});
  }
- setTimeout(go,150);
- var evs=["pointerdown","touchstart","click","keydown","scroll"];
- function once(){ if(go()){cleanup();} }
- function cleanup(){ evs.forEach(function(ev){document.removeEventListener(ev,once,false);}); }
- evs.forEach(function(ev){document.addEventListener(ev,once,false);});
- setTimeout(cleanup,60000);
+ function on(){attempt();}
+ function attach(){
+  if(listening||cleaned){return;}
+  listening=true;
+  evs.forEach(function(ev){document.addEventListener(ev,on,true);});
+  setTimeout(off,90000);
+ }
+ function attempt(){
+  var a=window.shWelcomeAudio;
+  if(!a){return;}
+  if(started()||a.__shStarted){a.__shStarted=true;off();return;}
+  if(!a.paused&&a.currentTime>0){a.__shStarted=true;mark();off();return;}
+  var pr=null;
+  try{a.playbackRate=window.shRate?window.shRate():1;pr=a.play();}catch(e){attach();return;}
+  if(pr&&pr.then){pr.then(function(){a.__shStarted=true;mark();off();},function(){attach();});}
+  else{attach();}
+ }
+ document.addEventListener('play',function(e){
+  if(e.target&&e.target===window.shWelcomeAudio){e.target.__shStarted=true;}
+ },true);
+ var tries=0,iv=setInterval(function(){
+  if(window.shWelcomeAudio){clearInterval(iv);attempt();}
+  else if(++tries>40){clearInterval(iv);}
+ },150);
 })();
