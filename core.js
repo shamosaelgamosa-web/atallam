@@ -986,3 +986,41 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(!f){return;}
    var s=document.createElement("script");s.src=f;document.head.appendChild(s);
 })();
+
+/* SUHBA_A4_SUPP_LOAD: play the three recorded words the a4 bank is missing,
+   using only the bank's own public has() and its existing handlers. */
+(function(){
+ var p=location.pathname.split('/').pop();
+ if(p!=='a4quiz.html'){return;}
+ var s=document.createElement('script');s.src='voice-a4-supp.js';document.head.appendChild(s);
+ var iv=setInterval(function(){
+  var supp=window.SH_A4_SUPP;
+  if(!supp){return;}
+  clearInterval(iv);
+  var keys=Object.keys(supp).sort(function(a,b){return b.length-a.length;});
+  var orig=speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak=function(u){
+   var t=(u&&u.text)||'';
+   var cov=window.shRecordedCoverage;
+   if(!cov||!cov.has||cov.has(t)){return orig(u);}
+   var segs=[],cur='',i=0;
+   while(i<t.length){
+    var hit=null;
+    for(var k=0;k<keys.length;k++){if(t.slice(i).indexOf(keys[k])===0){hit=keys[k];break;}}
+    if(hit){if(cur){segs.push({text:cur});cur='';}segs.push({clip:supp[hit]});i+=hit.length;}
+    else{cur+=t[i];i++;}
+   }
+   if(cur){segs.push({text:cur});}
+   var playable=segs.every(function(sg){return sg.clip||cov.has(sg.text);});
+   if(!playable){return orig(u);}
+   var n=0;
+   function next(){
+    if(n>=segs.length){if(typeof u.onend==='function'){try{u.onend(new Event('end'));}catch(e){}}return;}
+    var sg=segs[n++];
+    if(sg.clip){var a=new Audio(sg.clip);a.onended=next;a.onerror=next;a.play().catch(function(){next();});}
+    else{var v=new SpeechSynthesisUtterance(sg.text);v.lang=u.lang||'ar-EG';v.rate=u.rate;v.onend=next;v.onerror=next;orig(v);}
+   }
+   next();
+  };
+ },150);
+})();
