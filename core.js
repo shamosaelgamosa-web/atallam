@@ -976,3 +976,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
        b.onclick=function(ev){if(ev){ev.preventDefault();}play();};
    },250);
 })();
+
+  /* SUHBA_BANK_FIX: the three banks whose real filenames carry a numeric prefix,
+   so the map above cannot name them and the page would stay on device speech. */
+(function(){
+   var p=location.pathname.split("/").pop();
+   var FIX={"a4quiz.html":"6-voice-a4quiz.js","e1quiz.html":"10-voice-e1quiz.js","e2quiz.html":"11-voice-e2quiz.js"};
+   var f=FIX[p];
+   if(!f){return;}
+   var s=document.createElement("script");s.src=f;document.head.appendChild(s);
+})();
