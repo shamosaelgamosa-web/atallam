@@ -885,3 +885,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     s.src=file;
     document.head.appendChild(s);
 })();
+
+/* SUHBA_WELCOME_SOLO_PLAY: the recorded welcome owns the voice whenever it starts,
+   not only in the first seconds after the page loads. */
+(function(){
+    if(!window.speechSynthesis){return;}
+    document.addEventListener('play',function(e){
+          if(e.target&&e.target===window.shWelcomeAudio){
+                  window.shWelcomeSolo=true;
+                  try{speechSynthesis.cancel();}catch(x){}
+          }
+    },true);
+    ['ended','error','abort','pause'].forEach(function(ev){
+          document.addEventListener(ev,function(e){
+                  if(e.target&&e.target===window.shWelcomeAudio){window.shWelcomeSolo=false;}
+          },true);
+    });
+})();
