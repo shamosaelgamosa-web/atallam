@@ -1083,3 +1083,64 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    if(p!=="quiz2.html"||window.shRecordedCoverage){return;}
    var s=document.createElement("script");s.src="voice-quiz2.js";document.head.appendChild(s);
 })();
+
+/* SUHBA_LESSON_CHAIN: a lesson reads itself to the end. When the narration of one
+   line finishes, the next line starts on its own; no taps between lines.
+   Pressing ابدأ/كرر/التالي starts the chain. cancel() stops it (no onend fires).
+   A future recorded bank can drive the same chain through window.shChainNext. */
+(function(){
+ var p=location.pathname.split('/').pop()||'';
+ if(!/\.html$/.test(p)){return;}
+ if(/quiz2?\.html$/.test(p)){return;}
+ var lastSpoken=-1;
+ function L(){return window.lines;}
+ function cur(){return (typeof window.i==='number')?window.i:0;}
+ window.shChainNext=function(){
+  var a=L();
+  if(!a||!a.length){return;}
+  if(cur()>=a.length-1){return;}
+  setTimeout(function(){
+   try{if(typeof window.next==='function'){window.next();}}catch(e){}
+  },260);
+ };
+ function hookUtterance(u){
+  try{
+   var a=L();
+   if(!a||!a.length){return;}
+   if(u.text!==a[cur()]){return;}
+   if(typeof u.onend==='function'){return;}
+   lastSpoken=cur();
+   u.onend=function(){window.shChainNext();};
+  }catch(e){}
+ }
+ var sp=window.speechSynthesis;
+ if(sp&&sp.speak&&!sp.__shChain){
+  var orig=sp.speak.bind(sp);
+  sp.__shChain=true;
+  sp.speak=function(u){
+   try{hookUtterance(u);}catch(e){}
+   return orig(u);
+  };
+ }
+ function wrapFns(){
+  ['start','next','repeat'].forEach(function(n){
+   var f=window[n];
+   if(typeof f==='function'&&!f.__shChainWrap){
+    var w=function(){
+     var r=f.apply(this,arguments);
+     setTimeout(function(){
+      var a=L();
+      if(a&&a.length&&cur()>=a.length-1){return;}
+      if(sp&&sp.speaking){return;}
+     },50);
+     return r;
+    };
+    w.__shChainWrap=true;
+    window[n]=w;
+   }
+  });
+ }
+ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',wrapFns);}
+ else{wrapFns();}
+ setTimeout(wrapFns,600);
+})();
