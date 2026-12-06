@@ -156,7 +156,16 @@
 (function(){
  var p=location.pathname.split('/').pop()||'';
  if(!(p===''||p==='index.html'||p==='subjects.html')){return;}
- function name(){var n='';try{n=localStorage.getItem('sh_name')||'';}catch(e){n='';}return n;}
+ function name(){
+  var n='';
+  try{n=localStorage.getItem('sh_name')||'';}catch(e){n='';}
+  n=n.replace(/^\s+|\s+$/g,'');
+  if(n==='يا بطل'){
+   try{localStorage.removeItem('sh_name');}catch(e){}
+   n='';
+  }
+  return n;
+ }
  function greet(n){
   var old=document.getElementById('sh_entry_name');
   if(old&&old.parentNode){old.parentNode.removeChild(old);}
@@ -167,6 +176,18 @@
   d.style.cssText='font-size:1.3rem;margin:10px 0;font-weight:bold';
   d.textContent='أهلا '+n;
   h.after(d);
+  var ob=document.getElementById('sh_name_change');
+  if(ob&&ob.parentNode){ob.parentNode.removeChild(ob);}
+  var b=document.createElement('button');
+  b.id='sh_name_change';b.type='button';b.textContent='تغيير الاسم';
+  b.style.cssText='display:block;margin:6px 0 10px;padding:8px 16px;font-size:.95rem;border-radius:12px;border:2px solid #1b2a41;background:#fff;color:#1b2a41;font-family:inherit';
+  b.onclick=function(){
+   try{localStorage.removeItem('sh_name');}catch(e){}
+   if(d.parentNode){d.parentNode.removeChild(d);}
+   if(b.parentNode){b.parentNode.removeChild(b);}
+   field();
+  };
+  d.after(b);
  }
  function dropQuestion(){
   var inp=document.getElementById('sh_name_in');
