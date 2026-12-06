@@ -128,9 +128,21 @@ function dock(){
   if(!d){d=document.createElement('div');d.id='sh_dock';document.body.appendChild(d);}
   return d;
 }
+function bottomBars(){
+  var maxH=0,i,els=document.querySelectorAll('body *'),r,s;
+  for(i=0;i<els.length;i++){
+    s=getComputedStyle(els[i]);
+    if(s.position!=='fixed'||s.visibility==='hidden'||s.display==='none'){continue;}
+    r=els[i].getBoundingClientRect();
+    if(r.height<20){continue;}
+    if(r.top>window.innerHeight*0.5&&r.bottom>=window.innerHeight-4&&r.height>maxH){maxH=r.height;}
+  }
+  return maxH;
+}
 function reflow(){
   var d=document.getElementById('sh_dock');
-  var h=d?d.offsetHeight:0;
+  var h=d?d.offsetHeight:0,bh=bottomBars();
+  if(bh>h){h=bh;}
   document.body.style.paddingBottom=(h+16)+'px';
   var best=null,i,els=document.querySelectorAll('div,main,section'),e,oy;
   for(i=0;i<els.length;i++){
@@ -154,6 +166,7 @@ function init(){
   window.shDock=dock;window.shReflow=reflow;
   dock();
   window.addEventListener('resize',reflow);
+  window.addEventListener('load',function(){reflow();setTimeout(reflow,400);setTimeout(reflow,1500);});
   mascot=document.createElement('div');mascot.id='sh_mascot';
   mascot.innerHTML='<div id="sh_face">🌟</div><div id="sh_bub"></div>';
   document.body.appendChild(mascot);
