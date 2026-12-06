@@ -1,6 +1,6 @@
 /* منصة أتعلم وأسمع — عامل الخدمة (Service Worker)
    يخزّن كل صفحات الموقع وملفاته، فتشتغل المنصة بالكامل بدون إنترنت بعد أول زيارة. */
-var VERSION = 'v3';
+var VERSION = 'v4';
 var CACHE  = 'suhba-site-' + VERSION;
 var RUNTIME = 'suhba-extra-' + VERSION;
 var FRESH_MS = 180000; /* لو النسخة المخزّنة أحدث من ٣ دقائق نعرضها فورًا ونجددها في الخلفية */
@@ -294,7 +294,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith((async function () {
       var cache = await caches.open(CACHE);
       try {
-        var r = await fetch(req);
+        var r = await fetch(req, {cache: 'reload'});
         if (r && r.ok) { store(CACHE, req, r.clone()); return r; }
       } catch (err) {}
       var hit = await cache.match(req, {ignoreSearch: true});
