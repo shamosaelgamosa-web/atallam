@@ -964,7 +964,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
        var guard=setTimeout(function(){
             var p=clip();
             if(!p&&!started){say(TXT);}
-       },1600);
+       },2600);
        function done(){started=true;clearTimeout(guard);window.shWelcomeSolo=true;if(b){b.textContent='🔊 أعد سماع الترحيب';}}
        function fail(){clearTimeout(guard);if(!clip()){say(TXT);}}
        try{var pr=a.play();if(pr&&pr.then){pr.then(done,fail);}else{done();}}catch(e){fail();}
@@ -1084,18 +1084,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    var s=document.createElement("script");s.src="voice-quiz2.js";document.head.appendChild(s);
 })();
 
-/* SUHBA_LESSON_CHAIN: a lesson reads itself to the end. When the narration of one
-   line finishes, the next line starts on its own; no taps between lines.
-   Pressing ابدأ/كرر/التالي starts the chain. cancel() stops it (no onend fires).
-   A future recorded bank can drive the same chain through window.shChainNext. */
+/* SUHBA_LESSON_CHAIN: a lesson reads itself to the end.
+   Two paths to the next line, so a device voice that never reports an end
+   cannot stall the lesson:
+   1) the utterance's own end/error, and
+   2) a watchdog per utterance, timed from the text length, that advances
+      anyway if no end arrives, plus an idle check for a voice that speaks
+      nothing at all. Whichever fires first wins; the other is cleared. */
 (function(){
  var p=location.pathname.split('/').pop()||'';
  if(!/\.html$/.test(p)){return;}
  if(/quiz2?\.html$/.test(p)){return;}
- var lastSpoken=-1;
+ var gen=0;
  function L(){return window.lines;}
  function cur(){return (typeof window.i==='number')?window.i:0;}
- var gen=0;
+ function expected(t){
+  var n=String(t||'').length;
+  var ms=n*130+1200;
+  if(ms<2600){ms=2600;}
+  if(ms>120000){ms=120000;}
+  return ms;
+ }
  window.shChainNext=function(myGen){
   var a=L();
   if(!a||!a.length){return;}
@@ -1104,54 +1113,59 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   setTimeout(function(){
    if(typeof myGen==='number'&&myGen!==gen){return;}
    try{if(typeof window.next==='function'){window.next();}}catch(e){}
-  },260);
+  },220);
  };
- function hookUtterance(u){
-  try{
-   var a=L();
-   if(!a||!a.length){return;}
-   if(u.text!==a[cur()]){return;}
-   if(typeof u.onend==='function'){return;}
-   lastSpoken=cur();
-   var myGen=gen;
-   u.onend=function(){window.shChainNext(myGen);};
-  }catch(e){}
- }
  var sp=window.speechSynthesis;
- /* Any cancel (another block starting, a stop button, a page action) ends the chain,
-    so a queued advance can never cut off the block that just started. */
  if(sp&&sp.cancel&&!sp.__shCancel){
   var oc=sp.cancel.bind(sp);
   sp.__shCancel=true;
   sp.cancel=function(){gen++;try{return oc();}catch(e){}};
  }
+ function arm(u){
+  var a=L();
+  if(!a||!a.length){return;}
+  var isLine=(u.text===a[cur()]);
+  var myGen=gen,settled=false,wd=null,idle=null;
+  function settle(){
+   if(settled){return false;}
+   settled=true;
+   if(wd){clearTimeout(wd);}
+   if(idle){clearTimeout(idle);}
+   return true;
+  }
+  function advance(){if(isLine){window.shChainNext(myGen);}}
+  wd=setTimeout(function(){
+   if(settled||myGen!==gen){return;}
+   if(!settle()){return;}
+   advance();
+  },expected(u.text));
+  idle=setTimeout(function(){
+   if(settled||myGen!==gen){return;}
+   var on=false;
+   try{on=!!sp.speaking||!!sp.pending;}catch(e){on=false;}
+   if(on){return;}
+   if(!settle()){return;}
+   advance();
+  },1600);
+  var pe=u.onend;
+  u.onend=function(ev){
+   settle();
+   if(typeof pe==='function'){try{pe.call(this,ev);}catch(e){}}
+   advance();
+  };
+  var pr=u.onerror;
+  u.onerror=function(ev){
+   settle();
+   if(typeof pr==='function'){try{pr.call(this,ev);}catch(e){}}
+   advance();
+  };
+ }
  if(sp&&sp.speak&&!sp.__shChain){
   var orig=sp.speak.bind(sp);
   sp.__shChain=true;
   sp.speak=function(u){
-   try{hookUtterance(u);}catch(e){}
+   try{arm(u);}catch(e){}
    return orig(u);
   };
  }
- function wrapFns(){
-  ['start','next','repeat'].forEach(function(n){
-   var f=window[n];
-   if(typeof f==='function'&&!f.__shChainWrap){
-    var w=function(){
-     var r=f.apply(this,arguments);
-     setTimeout(function(){
-      var a=L();
-      if(a&&a.length&&cur()>=a.length-1){return;}
-      if(sp&&sp.speaking){return;}
-     },50);
-     return r;
-    };
-    w.__shChainWrap=true;
-    window[n]=w;
-   }
-  });
- }
- if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',wrapFns);}
- else{wrapFns();}
- setTimeout(wrapFns,600);
 })();
