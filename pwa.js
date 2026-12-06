@@ -180,7 +180,7 @@
   if(ob&&ob.parentNode){ob.parentNode.removeChild(ob);}
   var b=document.createElement('button');
   b.id='sh_name_change';b.type='button';b.textContent='تغيير الاسم';
-  b.style.cssText='display:block;margin:6px 0 10px;padding:8px 16px;font-size:.95rem;border-radius:12px;border:2px solid #1b2a41;background:#fff;color:#1b2a41;font-family:inherit';
+  b.style.cssText='display:block;align-self:center;margin:8px auto 10px;padding:8px 16px;font-size:.95rem;border-radius:12px;border:2px solid #1b2a41;background:#fff;color:#1b2a41;font-family:inherit';
   b.onclick=function(){
    try{localStorage.removeItem('sh_name');}catch(e){}
    if(d.parentNode){d.parentNode.removeChild(d);}
