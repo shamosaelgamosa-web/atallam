@@ -653,3 +653,63 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
     (document.head||document.documentElement).appendChild(t);
   }catch(e){}
 })();
+
+/* SUHBA_SPOKEN_QUIZ_V3: same accessible voice-answer flow on every lesson quiz. */
+(function(){
+'use strict';
+function init(){
+ if(!Array.isArray(window.Q)||!document.getElementById('opts')||typeof window.pick!=='function')return;
+ var enabled=false,rec=null,timer=null,epoch=0,locked=false;
+ var msg=document.getElementById('msg'),mic=document.getElementById('mic');
+ var info=document.createElement('p');info.id='sh_quiz_support';info.style.cssText='font-size:1.05rem;line-height:1.7';
+ info.textContent='ابدأ الاختبار المنطوق لسماع السؤال والاختيارات ثم الإجابة بصوتك. قد تحتاج الإجابة بالصوت إلى الإنترنت وإذن الميكروفون. يمكنك دائمًا اختيار الإجابة باللمس أو لوحة المفاتيح. القراءة دون إنترنت تحتاج صوتًا عربيًا مثبتًا على جهازك.';
+ document.getElementById('q').before(info);
+ var go=document.createElement('button');go.className='btn mic';go.id='sh_spoken_start';go.textContent='▶ ابدأ الاختبار المنطوق';info.after(go);
+ var stop=document.createElement('button');stop.className='btn';stop.id='sh_spoken_stop';stop.textContent='⏹ إيقاف الاستماع التلقائي';go.after(stop);
+ function abort(){epoch++;clearTimeout(timer);if(rec){rec.onend=null;try{rec.abort();}catch(e){}rec=null;}try{if(typeof window.stopListen==='function')window.stopListen();}catch(e){}}
+ function status(t){msg.textContent=t;}
+ function norm(t){return String(t).toLowerCase().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[أإآ]/g,'ا').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();}
+ function match(t){var s=norm(t),arr=window.cur||[];var aliases=[['1','واحد','واحدة','الاول','الاولى'],['2','اتنين','اثنين','اثنان','الثاني','الثانية','التاني'],['3','تلاتة','ثلاثة','الثالث','الثالثة','التالت']];
+ for(var k=0;k<arr.length;k++)if(s===norm(arr[k]))return k;
+ var tokens=s.split(' '),hits=[];for(var n=0;n<Math.min(arr.length,3);n++)if(aliases[n].some(w=>tokens.includes(norm(w))))hits.push(n);
+ if(hits.length===1)return hits[0];return -1;}
+ window.match=match;
+ function listen(){
+  if(!enabled||window.done||locked)return;
+  abort();
+  if(!navigator.onLine){status('أنت دون اتصال. اختر الإجابة باللمس أو لوحة المفاتيح. الإجابة بالصوت قد تحتاج الإنترنت.');return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){status('الإجابة بالصوت غير متاحة في هذا المتصفح. اختر الإجابة باللمس أو لوحة المفاتيح.');return;}
+  var my=epoch,r=new SR();rec=r;r.lang='ar-EG';r.interimResults=false;r.maxAlternatives=3;
+  status('🎤 أستمع إليك. قل رقم الاختيار: واحد، اثنان، أو ثلاثة.');
+  r.onresult=function(e){if(my!==epoch)return;var found=-1;for(var j=0;j<e.results[0].length;j++){found=match(e.results[0][j].transcript);if(found>=0)break;}abort();if(found>=0)window.pick(found);else status('لم أفهم الإجابة. اضغط جاوب بصوتك للمحاولة، أو اختر الإجابة مباشرة.');};
+  r.onerror=function(e){if(my!==epoch)return;abort();status(e.error==='not-allowed'?'لم يسمح المتصفح بالميكروفون. اسمح به من إعدادات الموقع، أو اختر الإجابة مباشرة.':'تعذر سماع الإجابة. قد تحتاج إلى الإنترنت. اضغط جاوب بصوتك للمحاولة أو اختر الإجابة مباشرة.');};
+  r.onend=function(){if(my===epoch){rec=null;status('انتهى الاستماع. اضغط جاوب بصوتك للمحاولة أو اختر الإجابة مباشرة.');}};
+  try{r.start();timer=setTimeout(function(){if(my===epoch){abort();status('لم تصل إجابة. اضغط جاوب بصوتك أو اختر الإجابة مباشرة.');}},15000);}catch(e){abort();status('تعذر بدء الميكروفون. اختر الإجابة مباشرة.');}
+ }
+ window.speak=function(){
+  abort();locked=false;
+  if(window.done)return;
+  if(!enabled){status('اضغط ابدأ الاختبار المنطوق، أو اختر الإجابة مباشرة.');return;}
+  var x=window.Q[window.i],t='السؤال '+(window.i+1)+'. '+x.q+'. ';
+  (window.cur||[]).forEach(function(o,k){t+='الاختيار '+(k+1)+': '+o+'. ';});t+='قل رقم الاختيار.';
+  status(t);var my=epoch,finished=false;
+  function finish(){if(finished||my!==epoch)return;finished=true;clearTimeout(timer);timer=setTimeout(listen,450);}
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.onend=finish;u.onerror=function(){if(my===epoch){clearTimeout(timer);status('تعذرت القراءة الصوتية. اختر الإجابة مباشرة أو اضغط كرر السؤال.');}};speechSynthesis.speak(u);timer=setTimeout(function(){if(my===epoch&&!finished){speechSynthesis.cancel();status('لم يكتمل نطق السؤال. اضغط كرر السؤال أو اختر الإجابة مباشرة.');}},Math.max(20000,t.length*160));}catch(e){status('تعذرت القراءة الصوتية. اختر الإجابة مباشرة.');}
+ };
+ var oldPick=window.pick;
+ window.pick=function(k){if(window.done||locked||!Number.isInteger(k)||k<0||k>=(window.cur||[]).length)return;locked=true;abort();document.querySelectorAll('#opts button').forEach(b=>b.disabled=true);
+  // Keep the original scoring and saved progress. Its next-question callback must also run if TTS is muted or fails.
+  var origSay=window.say;
+  window.say=function(t,cb){var called=false;function once(){if(called)return;called=true;if(cb)cb();}if(!cb)return origSay(t);try{origSay(t,once);}catch(e){once();}setTimeout(once,Math.max(4000,t.length*110));};
+  try{oldPick(k);}finally{window.say=origSay;}
+ };
+ go.onclick=function(){enabled=true;go.textContent='🔊 إعادة سماع السؤال';window.speak();};
+ stop.onclick=function(){enabled=false;abort();speechSynthesis.cancel();status('توقف الاستماع التلقائي. لا يزال بإمكانك اختيار الإجابة مباشرة.');};
+ mic.onclick=function(){if(window.done)return;enabled=true;speechSynthesis.cancel();listen();};
+ document.getElementById('again').onclick=function(){if(!window.done){enabled=true;window.speak();}};
+ window.addEventListener('pagehide',function(){enabled=false;abort();speechSynthesis.cancel();});
+ document.addEventListener('visibilitychange',function(){if(document.hidden){abort();speechSynthesis.cancel();}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
